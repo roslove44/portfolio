@@ -3,6 +3,7 @@ title: "Passer d'ESLint et de Prettier à Oxlint et Oxfmt"
 date: "2026-10-25"
 description: "J'ai remplacé ESLint par Oxlint et ajouté Oxfmt sur un projet Next.js de 1 200 fichiers. Le lint passe de 42 s à 2 s en CI, Oxfmt va 9 à 37 fois plus vite que Prettier, et la config générée automatiquement laissait passer des imports interdits sans rien dire."
 tags: ["oxc", "oxlint", "oxfmt", "eslint", "devtools"]
+cover: "/blog/eslint-to-oxlint-oxfmt/cover.png"
 ---
 
 Sur mon projet [ComptaOpen](/fr/blog/comptaopen-21-months), un passage complet d'ESLint prenait plus d'une minute en local, et surtout il consommait énormément de RAM. Le genre d'étape qu'on finit par ne plus lancer qu'en CI, où il prenait encore 42 secondes.
