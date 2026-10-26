@@ -3,7 +3,6 @@ title: "Passer d'ESLint et de Prettier à Oxlint et Oxfmt"
 date: "2026-10-25"
 description: "J'ai remplacé ESLint par Oxlint et ajouté Oxfmt sur un projet Next.js de 1 200 fichiers. Le lint passe de 42 s à 2 s en CI, Oxfmt va 9 à 37 fois plus vite que Prettier, et la config générée automatiquement laissait passer des imports interdits sans rien dire."
 tags: ["oxc", "oxlint", "oxfmt", "eslint", "devtools"]
-draft: false
 ---
 
 Sur mon projet [ComptaOpen](/fr/blog/comptaopen-21-months), un passage complet d'ESLint prenait plus d'une minute en local, et surtout il consommait énormément de RAM. Le genre d'étape qu'on finit par ne plus lancer qu'en CI, où il prenait encore 42 secondes.
@@ -203,7 +202,7 @@ Les blocs `tailwindcss`, `dockercompose` et `github-actions-workflow` ne sont pa
 | Lint                      | 42 s  | 2 s   |
 | Vérification du formatage | 22 s  | 2 s   |
 
-En plus du temps : 270 paquets de moins dans le lockfile, dix rendus impurs corrigés ou justifiés, un style unique sur tout le code, et les mêmes règles dans l'éditeur et dans le CI. Le lint complet se lance de nouveau en local, sur tout le projet, sans y penser.
+En plus du temps : 270 paquets de moins dans le lockfile, un style unique sur tout le code, et les mêmes règles dans l'éditeur et dans le CI. Le lint complet se lance de nouveau en local, sur tout le projet, sans y penser.
 
 ---
 
