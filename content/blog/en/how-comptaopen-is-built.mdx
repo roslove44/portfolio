@@ -13,19 +13,27 @@ I won't walk you through the whole stack line by line. I'll show you four proble
 
 ## The stack at a glance
 
+<BlogImage
+	src="/blog/how-comptaopen-is-built/stack.webp"
+	alt="Graph of the ComptaOpen stack: the Frontend sphere linked to Next.js, React, Tiptap, publicodes and the other frontend tech, the Backend sphere linked to AdonisJS, PostgreSQL, Redis, Gotenberg, Tectonic and the other backend tech, the two joined by the API"
+	caption="ComptaOpen's frontend and backend, and the tech each one runs."
+/>
+
 | Layer     | Choice                                                                             |
 | --------- | ---------------------------------------------------------------------------------- |
-| Frontend  | Next.js 16.5 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4  |
+| Frontend  | Next.js (App Router, Cache Components), React, TypeScript, Tailwind CSS            |
 | Content   | Markdoc for the guides, Tiptap 3 for the articles                                  |
-| Calculations | publicodes for payroll                                                          |
-| Search    | MiniSearch in the browser for the guides, PostgreSQL full-text for the rest        |
-| Backend   | AdonisJS 7, Lucid, PostgreSQL, Redis                                               |
-| Documents | Gotenberg to convert Office files to PDF                                           |
+| Calculations | [publicodes](https://github.com/publicodes/publicodes) for payroll                                   |
+| Search    | MiniSearch in the browser for the guides, weighted PostgreSQL full-text (`tsvector`) for the rest |
+| Backend   | AdonisJS, Lucid, PostgreSQL, Redis                                                 |
+| Documents | Gotenberg to convert Office files to PDF, Tectonic (LaTeX) to compile ATS resumes, react-pdf for tool exports |
 | Payments  | FedaPay for the contributors' wallet                                               |
 | Infra     | Docker, images on GHCR, Caddy as reverse proxy                                     |
 | Quality   | Vitest, Oxlint, Oxfmt, pnpm                                                        |
 
-Frontend and backend live in two separate repositories: more than 2,100 commits on one side, more than 600 on the other. Next.js runs in `standalone` mode inside a Docker image. Every push to `main` runs lint, formatting, type checks and tests, builds the image, pushes it to GHCR and redeploys production.
+The frontend started in August 2024 on Next.js 14 and React 18. It has followed every major version since: Next.js 15 and React 19 in May 2025, Next.js 16 in February 2026. The backend moved from AdonisJS 6 to 7 in April 2026.
+
+Frontend and backend live in two separate repositories: more than 2,100 commits on one side, more than 600 on the other.
 
 I've already covered two pieces of this stack: [moving from ESLint to Oxlint and Oxfmt](/blog/eslint-to-oxlint-oxfmt), and the Open Graph image regression in [the Next.js 16.3 article](/blog/nextjs-16-3). I won't go over them again.
 
@@ -105,7 +113,7 @@ What I can't give you is the exact gain. I didn't measure the bundle before the 
 
 ## A payroll engine that cites its articles of law
 
-The three payroll tools run on publicodes, a declarative rules language. Each rule carries its title, description, legal references and calculation. Here is the income tax on wages (ITS):
+The three payroll tools run on [publicodes](https://github.com/publicodes/publicodes), a declarative rules language. Each rule carries its title, description, legal references and calculation. Here is the income tax on wages (ITS):
 
 ```yaml title="src/lib/bj/paie/règles/impôts.publicodes (excerpt)"
 salarié . impôts . its:
@@ -184,7 +192,7 @@ Today, the guides index is built at build time by a prerendered route, 127 KB gz
 
 One detail is worth telling: typo tolerance also turns "acompte" (a down payment) into "compte" (an account). So it only steps in when the exact words find nothing, and only for words longer than five letters. Search tries three passes, in order: all exact words, then all words with tolerance, then any one of them.
 
-Articles and documents go through PostgreSQL full-text search, on the backend.
+Articles and documents go through PostgreSQL full-text search on the backend, weighted so the title counts more than the body.
 
 ---
 
