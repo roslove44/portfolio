@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { ExternalLinkIcon } from "lucide-react";
 import SocialLinks from "@/components/ui/social-links";
 import ContactCta from "@/components/ui/contact-cta";
 import Avatar from "@/components/ui/avatar";
@@ -55,9 +56,10 @@ export default function Hero() {
 						href="https://comptaopen.com"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="text-text-primary underline decoration-accent/30 underline-offset-4 transition-colors hover:decoration-accent"
+						className="font-medium text-accent underline decoration-accent/30 underline-offset-4 transition-colors hover:text-accent-hover hover:decoration-accent"
 					>
 						ComptaOpen
+						<ExternalLinkIcon size={13} className="ml-1 inline-block align-[-1px]" aria-hidden="true" />
 					</a>
 					{t("bullet3_suffix")}
 				</Bullet>
