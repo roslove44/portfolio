@@ -157,14 +157,12 @@
       "name": "ComptaOpen",
       "role": "Founder & Full Stack Developer",
       "type": "Public platform",
-      "summary": "So no one in Benin starts a business blind again. I'm an accountant and a developer, and I turned tax law into instant pages, calculations tested against the law, and sources you can open.",
+      "summary": "An independent platform of accounting, tax and legal resources for the WAEMU region, with a focus on Benin. I designed and built it end to end.",
       "desc": [
-        "Static pages that still know who you are. With Next.js 16 and Cache Components, 141 routes ship prerendered and only the session block streams in.",
-        "A declarative payroll engine (publicodes) where every rule cites the article of law behind it, versioned by date and locked down by 163 test cases.",
-        "A rich editor (Tiptap) for writing, none of it for reading: articles render on the server, code highlighting and math included.",
-        "Search that answers on every keystroke without touching the network: a 127 KB index built at build time, French stemming, typo tolerance.",
-        "Every guide cites its official texts, 360 citations across 84 sources, and a GitHub Action hunts dead links every Monday. When a government site moves, the hosted copy stays.",
-        "Two repositories, more than 2,700 commits and hands-off deployment: every push to main goes through lint, types and tests, then ships to production as a Docker image."
+        "Next.js 16, AdonisJS 7 and PostgreSQL, shipped through CI/CD to a single VPS for about $16 a month.",
+        "A payroll engine in publicodes: every rule cites the article of law behind it.",
+        "Tiptap articles rendered server-side: no editor and no KaTeX in the reading bundle.",
+        "Client-side search on every keystroke: a 127 KB MiniSearch index, French stemming and fuzzy matching."
       ]
     },
     "bailto": {

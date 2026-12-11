@@ -4,6 +4,18 @@ export { PROJECT_TYPES } from "@/types/project";
 
 export const HIGHLIGHTED_PROJECTS: Project[] = [
 	{
+		key: "comptaopen",
+		type: "saas",
+		status: "live",
+		featured: true,
+		date: "2026-12-08",
+		stack: ["Next.js", "TypeScript", "AdonisJS", "PostgreSQL", "Docker", "Gotenberg", "TipTap"],
+		live: "https://comptaopen.com",
+		blog: "comptaopen-launch",
+		cover: "cover-live.webp",
+		video: "", // test video done, will replace with a proper demo once I have one
+	},
+	{
 		key: "brand-artisan",
 		type: "tool",
 		featured: true,
@@ -13,18 +25,6 @@ export const HIGHLIGHTED_PROJECTS: Project[] = [
 		live: "https://www.npmjs.com/package/brand-artisan",
 		blog: "brand-artisan-jsx-to-image",
 		cover: "cover.png",
-	},
-	{
-		key: "comptaopen",
-		type: "saas",
-		status: "live",
-		featured: true,
-		date: "2026-12-08",
-		stack: ["Next.js", "TypeScript", "AdonisJS", "PostgreSQL", "Docker", "Gotenberg", "TipTap"],
-		live: "https://comptaopen.com",
-		blog: "comptaopen-launch",
-		cover: "cover.webp",
-		video: "", // test video done, will replace with a proper demo once I have one
 	},
 	{
 		key: "bailto",

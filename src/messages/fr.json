@@ -157,14 +157,12 @@
       "name": "ComptaOpen",
       "role": "Fondateur & Développeur Full Stack",
       "type": "Plateforme publique",
-      "summary": "Que plus personne ne crée son entreprise au Bénin à l'aveugle. Je suis comptable et développeur : j'ai transformé le droit fiscal en pages instantanées, en calculs testés contre la loi et en sources qu'on peut ouvrir.",
+      "summary": "Plateforme indépendante de ressources comptables, fiscales et juridiques pour l'espace UEMOA, et plus particulièrement le Bénin. Je l'ai conçue et développée de bout en bout.",
       "desc": [
-        "Des pages statiques qui savent pourtant qui tu es. Avec Next.js 16 et les Cache Components, 141 routes partent prérendues et seul le bloc de session arrive en streaming.",
-        "Un moteur de paie déclaratif (publicodes) où chaque règle cite l'article de loi qui la fonde, versionné par date et verrouillé par 163 cas de test.",
-        "Un éditeur riche (Tiptap) pour écrire, rien de lui pour lire : les articles sont rendus sur le serveur, coloration du code et formules comprises.",
-        "Une recherche qui répond à chaque frappe sans toucher au réseau : un index de 127 Ko construit au build, la racinisation du français, la tolérance aux fautes.",
-        "Chaque fiche cite ses textes officiels, 360 citations sur 84 sources, et une GitHub Action traque les liens morts chaque lundi. Quand un site officiel bouge, la copie hébergée reste.",
-        "Deux dépôts, plus de 2 700 commits et un déploiement sans les mains : chaque push sur main passe lint, types et tests, puis part en production dans une image Docker."
+        "Next.js 16, AdonisJS 7 et PostgreSQL, déployés en CI/CD sur un seul VPS pour environ 16 $ par mois.",
+        "Moteur de paie en publicodes : chaque règle cite l'article de loi qui la fonde.",
+        "Articles Tiptap rendus côté serveur : ni éditeur ni KaTeX dans le bundle de lecture.",
+        "Recherche côté client à chaque frappe : index MiniSearch de 127 Ko, stemming français et fuzzy matching."
       ]
     },
     "bailto": {
