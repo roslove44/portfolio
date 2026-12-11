@@ -1,0 +1,201 @@
+---
+title: "How ComptaOpen Is Built"
+date: "2026-12-11"
+description: "If you build with Next.js 16, Tiptap or a rules engine, you'll hit the same walls I did. Here is how ComptaOpen got past them, with numbers and code excerpts."
+tags: ["comptaopen", "nextjs", "architecture", "tiptap", "publicodes"]
+---
+
+[ComptaOpen](https://comptaopen.com) has been live since December 8, 2026. I introduced the platform in [the launch article](/blog/comptaopen-launch). This one is the view from backstage.
+
+I won't walk you through the whole stack line by line. I'll show you four problems I had to solve, because they're the ones you'll run into if you build something similar: a content platform with user accounts, a rich text editor, and calculations that have to match the law.
+
+---
+
+## The stack at a glance
+
+| Layer     | Choice                                                                             |
+| --------- | ---------------------------------------------------------------------------------- |
+| Frontend  | Next.js 16.5 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4  |
+| Content   | Markdoc for the guides, Tiptap 3 for the articles                                  |
+| Calculations | publicodes for payroll                                                          |
+| Search    | MiniSearch in the browser for the guides, PostgreSQL full-text for the rest        |
+| Backend   | AdonisJS 7, Lucid, PostgreSQL, Redis                                               |
+| Documents | Gotenberg to convert Office files to PDF                                           |
+| Payments  | FedaPay for the contributors' wallet                                               |
+| Infra     | Docker, images on GHCR, Caddy as reverse proxy                                     |
+| Quality   | Vitest, Oxlint, Oxfmt, pnpm                                                        |
+
+Frontend and backend live in two separate repositories: more than 2,100 commits on one side, more than 600 on the other. Next.js runs in `standalone` mode inside a Docker image. Every push to `main` runs lint, formatting, type checks and tests, builds the image, pushes it to GHCR and redeploys production.
+
+I've already covered two pieces of this stack: [moving from ESLint to Oxlint and Oxfmt](/blog/eslint-to-oxlint-oxfmt), and the Open Graph image regression in [the Next.js 16.3 article](/blog/nextjs-16-3). I won't go over them again.
+
+---
+
+## Static pages that know the user
+
+ComptaOpen's header shows either "Connexion" or your avatar. To know which, it reads the session. And the session was read in the root layout.
+
+The result: **every route rendered on demand**. Even a guide sheet, whose content only changes at deploy time.
+
+Next.js 16 offers Cache Components, in other words partial rendering: the page is prerendered at build time, and only the parts that depend on the request stream in afterwards. That only works if the layout doesn't block everything while it waits for the user.
+
+The fix is a few lines. The layout starts reading the session **without awaiting it**, and passes the promise down through a context:
+
+```tsx title="src/app/layout.tsx (excerpt)"
+const userPromise = getUser();
+
+return (
+	<SessionProvider userPromise={userPromise}>
+		{children}
+	</SessionProvider>
+);
+```
+
+The components that need the user unwrap the promise with React 19's `use(promise)`, and only they wait, each under its own `<Suspense>`:
+
+```tsx title="src/components/layout/Header.tsx (excerpt)"
+<Suspense fallback={<HeaderAuthSkeleton />}>
+	<HeaderAuthSlot pathname={pathname}>
+		<Button className="flex" pill>
+			Connexion
+		</Button>
+	</HeaderAuthSlot>
+</Suspense>
+```
+
+At build time, **17 routes become fully static and 141 ship a prerendered shell**. The guides go out with their whole content; only the header's session block streams in.
+
+The road had its traps:
+
+- a single `usePathname()`, in the flash notification component, blocked the prerender of 14 routes. It moved under `Suspense`;
+- the footer year was computed during render. It is now computed when the module loads;
+- prerendering wasn't enough. Each request still rebuilt the guide content needed to make the page interactive: Markdoc parsing, families, paths, link graph. Locally, a sheet took 1.4 to 1.6 s to complete, the guides page 2.5 s.
+
+For that last point, `"use cache"` didn't fit: Markdoc trees are class instances it can't serialize. But the content ships with the build and never changes while the server runs. So I keep it in memory for the lifetime of the process. Locally, guide pages and the home page now complete in **40 to 60 ms**, and `next build` went from 2 min 51 to 1 min 17.
+
+Article pages, on the other hand, still render on every request: they await the article and the user at the very top of the page.
+
+---
+
+## Reading an article without loading the editor
+
+Articles are written with Tiptap 3, with custom extensions: accounting entries, callouts, card grids, links to a guide sheet, a tool or a library document.
+
+At first, the reading page booted the full editor in read-only mode (`editable: false`). The browser received Tiptap, ProseMirror, lowlight and its thirty-odd grammars, KaTeX. And the article body wasn't even in the initial HTML.
+
+Tiptap ships `@tiptap/static-renderer`, which turns a document's JSON into React elements, with no editor. I call it from a Server Component:
+
+```tsx title="src/components/articles/view/ArticleStaticRenderer.tsx (excerpt)"
+{renderToReactElement({
+	content,
+	extensions: buildArticleExtensions({ editable: false }),
+	options: { nodeMapping: buildArticleNodeMapping(slides, trackClicks) },
+})}
+```
+
+Code highlighting and math formulas are computed on the server. Only a few islands are left on the client: the image and its lightbox, the video, the copy-code button.
+
+The trap: `@tiptap/react` doesn't load in a Server Component, because `React.Component` doesn't exist in the `react-server` environment. So the extensions became plain schemas, and the NodeViews (the interactive rendering inside the editor) are attached on the editor side only. A single extension list serves both worlds.
+
+Measured on a local production build: **no trace of Tiptap, ProseMirror, lowlight or KaTeX** left in the reading page's JavaScript, and the full article in the initial HTML.
+
+What I can't give you is the exact gain. I didn't measure the bundle before the migration. If you do the same thing, measure first.
+
+---
+
+## A payroll engine that cites its articles of law
+
+The three payroll tools run on publicodes, a declarative rules language. Each rule carries its title, description, legal references and calculation. Here is the income tax on wages (ITS):
+
+```yaml title="src/lib/bj/paie/règles/impôts.publicodes (excerpt)"
+salarié . impôts . its:
+  titre: Impôt sur les Traitements et Salaires
+  références:
+    CGI 2026, art. 125 paragraphe 1: https://apisiteweb.impots.bj/...
+  unité: F CFA/mois
+  variations:
+    - si: date de paie >= 01/01/2026
+      alors:
+        barème:
+          assiette: salarié . impôts . its . base imposable
+          tranches:
+            - taux: 0%
+              plafond: 60000 F CFA/mois
+            - taux: 10%
+              plafond: 150000 F CFA/mois
+            - taux: 15%
+              plafond: 250000 F CFA/mois
+            - taux: 19%
+              plafond: 500000 F CFA/mois
+            - taux: 30%
+```
+
+Two things matter in this excerpt.
+
+**The references.** The payroll rules hold 103 reference blocks. They're what the site shows when you open the calculation mechanism: every node in the graph shows the article it rests on.
+
+<BlogImage
+	src="/blog/how-comptaopen-is-built/mecanisme.webp"
+	alt="The net salary calculation graph on ComptaOpen, with the legal sources of the ITS"
+	caption="The net salary calculator's mechanism. Every node shows its legal sources."
+/>
+
+**The dates.** Each bracket table sits under a `date de paie >= ...` condition. When a finance law changes a rate, I add a block. A 2026 payslip will always be computed with the 2026 rules.
+
+publicodes doesn't do everything. Three places where I had to step outside of it:
+
+- **rounding.** Article 514 of the General Tax Code rounds the taxable base down to the thousand, and the tax to the ten. publicodes can't express `floor(x / 1000) * 1000`. These roundings live in a TypeScript layer around the engine;
+- **the reverse path.** The gross salary simulator starts from a net figure and looks for the gross. Because of the rounding, net pay doesn't rise smoothly with gross pay: it moves in steps, and one net figure can come from two different gross figures. publicodes' numerical solver doesn't see those roundings. I wrote my own bisection, which returns the gross figure and, when there is one, the second possible gross;
+- **the duplicated bracket table.** publicodes can't reuse a bracket table with a different base. So the ITS table is copied twice, for the normal calculation and for the method that smooths out exceptional payments. A comment at the top of the block reminds me to change both.
+
+Tests are written in YAML, like the rules: 163 cases, each expected value becoming its own Vitest test. For example, a taxable base of 250,000 F CFA gives 24,000 F CFA of ITS.
+
+And when the text leaves room for interpretation, the decision is written down. The payroll documentation lists thirteen of them, with a clear order of sources: the 2026 Tax Code comes before the tax administration's 2023 FAQ, which comes before older texts.
+
+---
+
+## Hosting the sources instead of linking to them
+
+A guide that cites a dead link loses its credibility in one click. And official websites move. I showed in [the lychee article](/blog/lychee-dead-links-github-actions) how a GitHub Action checks every link in the corpus, on every content change and every Monday morning.
+
+Checking isn't enough. I keep a copy. One file maps the official URL of a text to its copy in the library:
+
+```json title="src/data/copies.json (excerpt)"
+{
+	"https://sgg.gouv.bj/doc/loi-98-004/": "code-du-travail-du-benin-loi-n-98-004-du-27-janvier-1998"
+}
+```
+
+When a reference has a copy, the sheet shows "Lire le texte" pointing to the library, next to the external source. Otherwise, only the external link. The tools use the same table.
+
+The weak spot is known and documented: if a cited URL changes and the table doesn't follow, the button disappears without an error.
+
+For writing the guides, I chose Markdoc. This blog runs on MDX, but for a legal corpus I wanted the opposite: content that executes nothing, and a schema that validates every tag. Each sheet's references live in its frontmatter (title, URL, note, excerpt of the text), validated by Zod.
+
+Two scripts watch over the corpus. The first draws the graph of links between pages and spots orphans and missing targets: 55 pages and 234 links at the last run. The second gathers every reference and groups them by text: **84 sources for 360 citations**.
+
+---
+
+## Search, in the browser
+
+`Ctrl+K` opens search from any page. At first, every keystroke asked the server: 300 ms of debounce, then a round trip, before any result showed up.
+
+Today, the guides index is built at build time by a prerendered route, 127 KB gzipped. The palette downloads it the first time it opens, then searches on every keystroke, with no debounce and no network. The engine, MiniSearch with French stemming and stop words, is the same file on the server and in the browser, and a test checks that both find the same results.
+
+One detail is worth telling: typo tolerance also turns "acompte" (a down payment) into "compte" (an account). So it only steps in when the exact words find nothing, and only for words longer than five letters. Search tries three passes, in order: all exact words, then all words with tolerance, then any one of them.
+
+Articles and documents go through PostgreSQL full-text search, on the backend.
+
+---
+
+## What I take away
+
+**Static is won one component at a time.** With Cache Components, a single misplaced `usePathname()` sends 14 routes back to on-demand rendering. Every read of the request has to be pushed as low as possible, under its own `Suspense`.
+
+**The law has rules your engine can't write.** publicodes holds the brackets, the rates and the sources. The Tax Code's roundings live next to it, in TypeScript. Drawing that line early saves you from bending the engine.
+
+**Measure before you migrate.** Without a starting figure, a gain is just a feeling.
+
+**A source you can't open proves nothing.** Hosting the texts takes storage and discipline. It's also what makes every sheet verifiable.
+
+If you want to see all of this running, [ComptaOpen is live](https://comptaopen.com). Open a guide sheet, try the net salary calculator, press `Ctrl+K`.
