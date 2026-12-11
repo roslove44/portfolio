@@ -197,7 +197,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
 
 			{post.cover && <BlogCover src={post.cover} alt={post.title} />}
 
-			<div className="prose prose-neutral dark:prose-invert max-w-none prose-headings:tracking-tight prose-a:text-accent prose-a:no-underline hover:prose-a:underline prose-pre:m-0 prose-pre:bg-transparent prose-pre:p-0 prose-code:before:content-none prose-code:after:content-none">
+			<div className="prose prose-neutral dark:prose-invert max-w-none prose-headings:tracking-tight prose-a:text-accent prose-a:no-underline prose-a:hover:underline prose-pre:m-0 prose-pre:bg-transparent prose-pre:p-0 prose-code:before:content-none prose-code:after:content-none">
 				<MDXRemote
 					source={post.content}
 					components={mdxComponents}
