@@ -14,28 +14,58 @@ Je ne vais pas te dérouler toute la stack ligne par ligne. Je vais te montrer q
 ## La stack en bref
 
 <BlogImage
-	src="/blog/how-comptaopen-is-built/stack.webp"
-	alt="Graphe de la stack de ComptaOpen : la sphère Frontend reliée à Next.js, React, Tiptap, publicodes et aux autres technos du front, la sphère Backend reliée à AdonisJS, PostgreSQL, Redis, Gotenberg, Tectonic et aux autres technos du back, les deux reliées par l'API"
-	caption="Le front et le back de ComptaOpen, et les technos que chacun fait tourner."
+  src="/blog/how-comptaopen-is-built/stack.webp"
+  alt="Graphe de la stack de ComptaOpen : la sphère Frontend reliée à Next.js, React, Tiptap, publicodes et aux autres technos du front, la sphère Backend reliée à AdonisJS, PostgreSQL, Redis, Gotenberg, Tectonic et aux autres technos du back, les deux reliées par l'API"
+  caption="Le front et le back de ComptaOpen, et les technos que chacun fait tourner."
 />
 
-| Couche     | Choix                                                                              |
-| ---------- | ---------------------------------------------------------------------------------- |
-| Front      | Next.js (App Router, Cache Components), React, TypeScript, Tailwind CSS            |
-| Contenu    | Markdoc pour les guides, Tiptap 3 pour les articles                                |
-| Calculs    | [publicodes](https://github.com/publicodes/publicodes) pour la paie                                     |
-| Recherche  | MiniSearch dans le navigateur pour les guides, plein texte PostgreSQL pondéré (`tsvector`) pour le reste |
-| Back       | AdonisJS, Lucid, PostgreSQL, Redis                                                 |
-| Documents  | Gotenberg pour convertir les fichiers Office en PDF, Tectonic (LaTeX) pour compiler les CV ATS, react-pdf pour les exports des outils |
-| Paiement   | FedaPay pour le portefeuille des contributeurs                                     |
-| Infra      | Docker, images sur GHCR, Caddy en reverse proxy                                    |
-| Qualité    | Vitest, Oxlint, Oxfmt, pnpm                                                        |
+| Couche    | Choix                                                                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Front     | Next.js (App Router, Cache Components), React, TypeScript, Tailwind CSS                                                               |
+| Contenu   | Markdoc pour les guides, Tiptap 3 pour les articles                                                                                   |
+| Calculs   | [publicodes](https://github.com/publicodes/publicodes) pour la paie                                                                   |
+| Recherche | MiniSearch dans le navigateur pour les guides, plein texte PostgreSQL pondéré (`tsvector`) pour le reste                              |
+| Back      | AdonisJS, Lucid, PostgreSQL, Redis                                                                                                    |
+| Documents | Gotenberg pour convertir les fichiers Office en PDF, Tectonic (LaTeX) pour compiler les CV ATS, react-pdf pour les exports des outils |
+| Paiement  | FedaPay pour le portefeuille des contributeurs                                                                                        |
+| Qualité   | Vitest, Oxlint, Oxfmt, pnpm                                                                                                           |
 
-Le front a démarré en août 2024 sur Next.js 14 et React 18. Il a suivi chaque version majeure depuis : Next.js 15 et React 19 en mai 2025, Next.js 16 en février 2026. Le back est passé d'AdonisJS 6 à 7 en avril 2026.
-
-Le front et le back vivent dans deux dépôts séparés : plus de 2 100 commits d'un côté, plus de 600 de l'autre.
+- Le front a démarré sur Next.js 14 et React 18 en août 2024, puis est passé à Next.js 15 et React 19 en mai 2025, et à Next.js 16 en février 2026.
+- Le back est passé d'AdonisJS 6 à 7 en avril 2026.
+- Le front et le back vivent dans deux dépôts séparés : plus de 2 100 commits d'un côté, plus de 600 de l'autre.
 
 J'ai déjà raconté deux morceaux de cette stack : [le passage d'ESLint à Oxlint et Oxfmt](/fr/blog/eslint-to-oxlint-oxfmt), et la régression des images Open Graph dans [l'article sur Next.js 16.3](/fr/blog/nextjs-16-3). Je n'y reviens pas.
+
+---
+
+## Héberger tout ça au plus bas coût
+
+ComptaOpen tourne sur une seule machine, et presque tout le reste sur des offres gratuites. Chaque ligne de la facture a été prise une par une, avec toujours la même question : qu'est-ce qui coûte le moins sans mettre les données en danger ?
+
+<BlogImage
+  src="/blog/how-comptaopen-is-built/hosting-fr.webp"
+  alt="Graphe de l'infrastructure de ComptaOpen : un serveur Hetzner CX33 payant au centre, avec en conteneurs Caddy, le frontend, le backend (API, scheduler et Redis), Gotenberg et le monitoring (Beszel et Dozzle), relié à Cloudflare, GitHub Actions, GHCR, Infisical, Cloudflare R2, PostHog et Brevo en offres gratuites, et à PlanetScale et ZeptoMail, payants"
+  caption="Le serveur au centre, ses conteneurs autour, et chaque service externe selon ce qu'il coûte."
+/>
+
+- **Serveur VPS :** Un Hetzner CX33 (4 vCPU, 8 Go de RAM, 80 Go de SSD) fait tourner le front, l'API, le worker des tâches planifiées, Redis, Gotenberg et le monitoring. Le staging vit sur la même machine que la production. Caddy gère le HTTPS avec des certificats Let's Encrypt gratuits. Les services gourmands sont bridés : Gotenberg n'a droit qu'à 1 vCPU et 1,5 Go, pour qu'une conversion LibreOffice n'étouffe jamais l'API. _Pas de deuxième serveur « au cas où » : la machine changera quand le monitoring le demandera, pas avant._
+
+- **CI/CD :** chaque dépôt a son workflow GitHub Actions. Une pull request vers `main` doit passer le lint, le formatage, la vérification des types et, côté front, les tests. Une fois la PR fusionnée, GitHub construit l'image Docker, la pousse sur GHCR, puis se connecte au serveur en SSH pour la lancer. Le serveur ne compile donc jamais rien. Le tout reste dans le plan gratuit : on ne garde que les dix dernières images, de quoi revenir en arrière.
+
+- **Services gratuits :**
+  - **Cloudflare :** DNS, proxy, pare-feu et Turnstile contre les robots.
+  - **Cloudflare R2 :** le stockage des fichiers, 10 Go gratuits, sans frais de sortie.
+  - **PostHog :** la mesure d'audience.
+  - **Infisical :** les secrets.
+  - **Brevo :** le secours pour les e-mails.
+  - **Monitoring :** Beszel et Dozzle, sur le serveur lui-même. Environ 75 Mo de RAM à eux deux, avec des alertes sur Telegram, là où une stack Grafana et Prometheus en aurait demandé entre 500 Mo et 1 Go.
+
+- **Services externes payants :**
+  - **PlanetScale :** la base Postgres, managée, à Francfort. 5 $ par mois au plus, sauvegardes, restaurations et mises à jour comprises.
+  - **ZeptoMail :** les e-mails transactionnels, au crédit. 2 $ les 10 000 e-mails, valables six mois.
+  - **Nom de domaine :** 11 $ par an, chez Cloudflare.
+
+Au total, ComptaOpen tourne pour environ 16 $ par mois, serveur compris, plus les crédits ZeptoMail selon l'usage.
 
 ---
 
@@ -52,22 +82,18 @@ La correction tient en quelques lignes. Le layout lance la lecture de la session
 ```tsx title="src/app/layout.tsx (extrait)"
 const userPromise = getUser();
 
-return (
-	<SessionProvider userPromise={userPromise}>
-		{children}
-	</SessionProvider>
-);
+return <SessionProvider userPromise={userPromise}>{children}</SessionProvider>;
 ```
 
 Les composants qui ont besoin de l'utilisateur déballent la promesse avec `use(promise)`, la fonction de React 19, et ceux-là seulement attendent, chacun sous son `<Suspense>` :
 
 ```tsx title="src/components/layout/Header.tsx (extrait)"
 <Suspense fallback={<HeaderAuthSkeleton />}>
-	<HeaderAuthSlot pathname={pathname}>
-		<Button className="flex" pill>
-			Connexion
-		</Button>
-	</HeaderAuthSlot>
+  <HeaderAuthSlot pathname={pathname}>
+    <Button className="flex" pill>
+      Connexion
+    </Button>
+  </HeaderAuthSlot>
 </Suspense>
 ```
 
@@ -94,11 +120,13 @@ Au début, la page de lecture démarrait l'éditeur complet en lecture seule (`e
 Tiptap fournit `@tiptap/static-renderer`, qui transforme le JSON d'un document en éléments React, sans éditeur. Je l'appelle dans un Server Component :
 
 ```tsx title="src/components/articles/view/ArticleStaticRenderer.tsx (extrait)"
-{renderToReactElement({
-	content,
-	extensions: buildArticleExtensions({ editable: false }),
-	options: { nodeMapping: buildArticleNodeMapping(slides, trackClicks) },
-})}
+{
+  renderToReactElement({
+    content,
+    extensions: buildArticleExtensions({ editable: false }),
+    options: { nodeMapping: buildArticleNodeMapping(slides, trackClicks) },
+  });
+}
 ```
 
 La coloration du code et les formules mathématiques sont calculées sur le serveur. Côté client, il ne reste que quelques îlots : l'image et sa lightbox, la vidéo, le bouton de copie du code.
@@ -143,9 +171,9 @@ Deux choses comptent dans cet extrait.
 **Les références.** Les règles de paie en comptent 103 blocs. Ce sont elles que le site affiche quand tu ouvres le mécanisme de calcul : chaque nœud du graphe montre l'article qui le fonde.
 
 <BlogImage
-	src="/blog/how-comptaopen-is-built/mecanisme.webp"
-	alt="Le graphe du mécanisme de calcul du salaire net sur ComptaOpen, avec les sources légales de l'ITS"
-	caption="Le mécanisme du calculateur de salaire net. Chaque nœud affiche ses sources légales."
+  src="/blog/how-comptaopen-is-built/mecanisme.webp"
+  alt="Le graphe du mécanisme de calcul du salaire net sur ComptaOpen, avec les sources légales de l'ITS"
+  caption="Le mécanisme du calculateur de salaire net. Chaque nœud affiche ses sources légales."
 />
 
 **Les dates.** Chaque barème vit sous une condition `date de paie >= ...`. Quand une loi de finances change un taux, j'ajoute un bloc. Une paie de 2026 se recalculera toujours avec les règles de 2026.
@@ -170,7 +198,7 @@ Vérifier ne suffit pas. Je garde une copie. Un fichier associe l'URL officielle
 
 ```json title="src/data/copies.json (extrait)"
 {
-	"https://sgg.gouv.bj/doc/loi-98-004/": "code-du-travail-du-benin-loi-n-98-004-du-27-janvier-1998"
+  "https://sgg.gouv.bj/doc/loi-98-004/": "code-du-travail-du-benin-loi-n-98-004-du-27-janvier-1998"
 }
 ```
 

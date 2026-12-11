@@ -28,14 +28,44 @@ I won't walk you through the whole stack line by line. I'll show you four proble
 | Backend   | AdonisJS, Lucid, PostgreSQL, Redis                                                 |
 | Documents | Gotenberg to convert Office files to PDF, Tectonic (LaTeX) to compile ATS resumes, react-pdf for tool exports |
 | Payments  | FedaPay for the contributors' wallet                                               |
-| Infra     | Docker, images on GHCR, Caddy as reverse proxy                                     |
 | Quality   | Vitest, Oxlint, Oxfmt, pnpm                                                        |
 
-The frontend started in August 2024 on Next.js 14 and React 18. It has followed every major version since: Next.js 15 and React 19 in May 2025, Next.js 16 in February 2026. The backend moved from AdonisJS 6 to 7 in April 2026.
-
-Frontend and backend live in two separate repositories: more than 2,100 commits on one side, more than 600 on the other.
+- The frontend started on Next.js 14 and React 18 in August 2024, then moved to Next.js 15 and React 19 in May 2025, and to Next.js 16 in February 2026.
+- The backend moved from AdonisJS 6 to 7 in April 2026.
+- Frontend and backend live in two separate repositories: more than 2,100 commits on one side, more than 600 on the other.
 
 I've already covered two pieces of this stack: [moving from ESLint to Oxlint and Oxfmt](/blog/eslint-to-oxlint-oxfmt), and the Open Graph image regression in [the Next.js 16.3 article](/blog/nextjs-16-3). I won't go over them again.
+
+---
+
+## Hosting it all for as little as possible
+
+ComptaOpen runs on a single machine, and almost everything else on free tiers. Every line of the bill was taken one at a time, always with the same question: what costs the least without putting the data at risk?
+
+<BlogImage
+	src="/blog/how-comptaopen-is-built/hosting-en.webp"
+	alt="Graph of the ComptaOpen infrastructure: a paid Hetzner CX33 server in the center, running as containers Caddy, the frontend, the backend (API, scheduler and Redis), Gotenberg and the monitoring (Beszel and Dozzle), linked to Cloudflare, GitHub Actions, GHCR, Infisical, Cloudflare R2, PostHog and Brevo on free tiers, and to PlanetScale and ZeptoMail, which are paid"
+	caption="The server in the center, its containers around it, and every external service by what it costs."
+/>
+
+- **VPS server:** A Hetzner CX33 (4 vCPUs, 8 GB of RAM, 80 GB of SSD) runs the frontend, the API, the scheduled jobs worker, Redis, Gotenberg and the monitoring. Staging lives on the same machine as production. Caddy handles HTTPS with free Let's Encrypt certificates. The hungry services are capped: Gotenberg only gets 1 vCPU and 1.5 GB, so a LibreOffice conversion can never choke the API. _No second server "just in case": the machine will change when the monitoring asks for it, not before._
+
+- **CI/CD:** each repository has its own GitHub Actions workflow. A pull request to `main` has to pass lint, formatting, type checks and, on the frontend, the tests. Once it's merged, GitHub builds the Docker image, pushes it to GHCR, then connects to the server over SSH to start it. So the server never builds anything. It all stays within the free plan: only the last ten images are kept, enough to roll back.
+
+- **Free services:**
+  - **Cloudflare:** DNS, proxy, firewall and Turnstile against bots.
+  - **Cloudflare R2:** file storage, 10 GB free, no egress fees.
+  - **PostHog:** analytics.
+  - **Infisical:** secrets.
+  - **Brevo:** the email fallback.
+  - **Monitoring:** Beszel and Dozzle, on the server itself. About 75 MB of RAM between them, with alerts on Telegram, where a Grafana and Prometheus stack would have needed 500 MB to 1 GB.
+
+- **Paid external services:**
+  - **PlanetScale:** the Postgres database, managed, in Frankfurt. $5 a month at most, with backups, restores and upgrades included.
+  - **ZeptoMail:** transactional email, on credits. $2 per 10,000 emails, valid for six months.
+  - **Domain name:** $11 a year, at Cloudflare.
+
+All in, ComptaOpen runs for about $16 a month, server included, plus ZeptoMail credits as needed.
 
 ---
 
