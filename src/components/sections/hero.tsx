@@ -4,6 +4,7 @@ import SocialLinks from "@/components/ui/social-links";
 import ContactCta from "@/components/ui/contact-cta";
 import Avatar from "@/components/ui/avatar";
 import AvailabilityBadge from "@/components/ui/availability-badge";
+import { outboundLink } from "@/utils/outbound-link";
 
 function Bullet({ children }: { children: React.ReactNode }) {
 	return (
@@ -24,6 +25,7 @@ function TechName({ children }: { children: React.ReactNode }) {
 
 export default function Hero() {
 	const t = useTranslations("hero");
+	const comptaOpen = outboundLink("https://comptaopen.com", "hero");
 
 	return (
 		<section className="py-8">
@@ -53,9 +55,9 @@ export default function Hero() {
 				<Bullet>
 					{t("bullet3_prefix")}
 					<a
-						href="https://comptaopen.com"
+						href={comptaOpen.href}
 						target="_blank"
-						rel="noopener noreferrer"
+						rel={comptaOpen.rel}
 						className="font-medium text-accent underline decoration-accent/30 underline-offset-4 transition-colors hover:text-accent-hover hover:decoration-accent"
 					>
 						ComptaOpen

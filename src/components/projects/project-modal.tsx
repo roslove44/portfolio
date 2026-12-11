@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import type { Project } from "@/data/projects";
 import Lightbox, { type Slide } from "@/components/ui/lightbox";
 import { toEmbedUrl } from "@/utils/video";
+import { outboundLink } from "@/utils/outbound-link";
 
 function buildSlides(project: { key: string; cover?: string; video?: string; images?: string[] }): Slide[] {
 	const slides: Slide[] = [];
@@ -245,9 +246,8 @@ function ModalContent({ project, flip, onClose }: ModalContentProps) {
 										)}
 										{project.live && (
 											<a
-												href={project.live}
+												{...outboundLink(project.live, "project-modal")}
 												target="_blank"
-												rel="noopener noreferrer"
 												className="flex items-center gap-1 text-xs text-text-secondary transition-colors hover:text-accent"
 											>
 												<ExternalLinkIcon size={13} />

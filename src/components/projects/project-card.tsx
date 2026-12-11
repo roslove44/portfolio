@@ -1,6 +1,7 @@
 import { ExternalLinkIcon } from "lucide-react";
 import { GitHubAltIcon } from "@/components/ui/icons";
 import type { Project } from "@/data/projects";
+import { outboundLink } from "@/utils/outbound-link";
 
 interface Props {
 	project: Project;
@@ -32,9 +33,8 @@ export default function ProjectCard({ project, t, onClick, showStack = false, sh
 				)}
 				{project.live && (
 					<a
-						href={project.live}
+						{...outboundLink(project.live, "project-card")}
 						target="_blank"
-						rel="noopener noreferrer"
 						className="text-text-secondary transition-colors hover:text-accent"
 						aria-label={`${t(`${project.key}.name`)} — Live`}
 						onClick={(e) => e.stopPropagation()}

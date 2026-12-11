@@ -6,6 +6,7 @@ import BlogGallery from "./blog-gallery";
 import PromptBlock from "./prompt-block";
 import Lead from "./lead";
 import Warning from "./warning";
+import { outboundLink } from "@/utils/outbound-link";
 
 export const mdxComponents: MDXComponents = {
 	pre: (props) => <CodeBlock {...props} />,
@@ -39,7 +40,8 @@ export const mdxComponents: MDXComponents = {
 	td: (props) => <td className="px-4 py-3 text-text-primary align-top" {...props} />,
 	a: ({ href, ...props }) => {
 		const isExternal = href?.startsWith("http") && !href?.includes("rostand.dev");
-		return <a href={href} {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })} {...props} />;
+		if (!href || !isExternal) return <a href={href} {...props} />;
+		return <a {...outboundLink(href, "blog")} target="_blank" {...props} />;
 	},
 	img: (props) => <BlogImage src={props.src ?? ""} alt={props.alt ?? ""} />,
 	BlogImage,
