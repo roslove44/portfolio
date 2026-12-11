@@ -5,6 +5,7 @@ import BlogVideo from "./blog-video";
 import BlogGallery from "./blog-gallery";
 import PromptBlock from "./prompt-block";
 import Lead from "./lead";
+import Warning from "./warning";
 
 export const mdxComponents: MDXComponents = {
 	pre: (props) => <CodeBlock {...props} />,
@@ -46,4 +47,5 @@ export const mdxComponents: MDXComponents = {
 	BlogGallery,
 	PromptBlock,
 	Lead,
+	Warning,
 };
