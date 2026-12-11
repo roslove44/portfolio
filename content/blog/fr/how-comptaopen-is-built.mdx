@@ -76,11 +76,13 @@ Les articles s'écrivent avec Tiptap 3 et des extensions maison : écritures com
 **Solution :** `@tiptap/static-renderer` transforme le JSON du document en éléments React, sans éditeur. Je l'appelle dans un Server Component :
 
 ```tsx title="src/components/articles/view/ArticleStaticRenderer.tsx (extrait)"
-{renderToReactElement({
-  content,
-  extensions: buildArticleExtensions({ editable: false }),
-  options: { nodeMapping: buildArticleNodeMapping(slides, trackClicks) },
-})}
+{
+  renderToReactElement({
+    content,
+    extensions: buildArticleExtensions({ editable: false }),
+    options: { nodeMapping: buildArticleNodeMapping(slides, trackClicks) },
+  });
+}
 ```
 
 La coloration du code et les formules sont calculées sur le serveur. Côté client, il ne reste que des îlots : l'image et sa lightbox, la vidéo, le bouton de copie du code.
@@ -135,27 +137,11 @@ salarié . impôts . its:
 - **Calcul inverse :** le simulateur de salaire brut part d'un net. Avec les arrondis, le net monte en dents de scie, et un même net peut venir de deux bruts. Le solveur de publicodes ne voit pas ces arrondis : j'ai écrit ma propre dichotomie, qui renvoie le brut et, s'il existe, le second brut possible.
 - **Barème dupliqué :** publicodes ne réutilise pas un barème avec une autre assiette. Le barème de l'ITS est donc copié pour le calcul normal et pour la méthode d'atténuation des rémunérations exceptionnelles, avec un commentaire qui rappelle de modifier les deux.
 
-**Tests :** 163 cas écrits en YAML, comme les règles, et chaque valeur attendue devient un test Vitest. Par exemple, une base imposable de 250 000 F CFA donne 24 000 F CFA d'ITS.
-
-**Interprétations :** quand le texte est ambigu, la décision est écrite. La documentation de la paie en liste treize, avec une hiérarchie des sources : le CGI 2026, puis la FAQ de la DGI de 2023, puis les textes plus anciens.
-
 ---
 
-## Héberger les sources plutôt que les lier
+## Contenu : vérifier la disponibilité des sources
 
-Les sites officiels bougent, et une fiche qui cite un lien mort perd sa crédibilité. Une GitHub Action vérifie déjà chaque lien du corpus, à chaque modification du contenu et chaque lundi ([détails dans l'article sur lychee](/fr/blog/lychee-dead-links-github-actions)). En plus, je garde une copie des textes. Un fichier associe l'URL officielle d'un texte à sa copie dans la bibliothèque :
-
-```json title="src/data/copies.json (extrait)"
-{
-  "https://sgg.gouv.bj/doc/loi-98-004/": "code-du-travail-du-benin-loi-n-98-004-du-27-janvier-1998"
-}
-```
-
-Si la référence a une copie, la fiche affiche « Lire le texte » vers la bibliothèque, à côté de la source externe. Sinon, seulement le lien externe. Les outils utilisent la même table. Limite connue et documentée : si l'URL citée change sans que la table suive, le bouton disparaît sans erreur.
-
-**Markdoc pour les guides :** ce blog tourne en MDX, mais pour un corpus juridique je voulais l'inverse, un contenu qui n'exécute rien et un schéma qui valide chaque balise. Les références de chaque fiche sont dans son frontmatter (titre, URL, note, extrait du texte), validées par Zod.
-
-**Deux scripts d'audit :** le premier construit le graphe des liens entre pages et repère les orphelines et les cibles manquantes (55 pages et 234 liens au dernier passage). Le second regroupe toutes les références par texte : 84 sources pour 360 citations.
+Chaque fiche cite ses sources, et les sites officiels changent d'adresse sans prévenir. Une GitHub Action vérifie chaque lien du corpus avec **lychee**, à chaque modification du contenu et chaque lundi matin. Le détail du workflow : [Liens morts : lychee et une GitHub Action pour les attraper avant tes lecteurs](/fr/blog/lychee-dead-links-github-actions).
 
 ---
 
@@ -171,12 +157,19 @@ Les articles et les documents passent par la recherche plein texte de PostgreSQL
 
 ---
 
-## Ce que j'en retiens
+## Ce que tu peux en tirer
 
-**La loi a des règles que ton moteur ne sait pas écrire.** publicodes porte les barèmes, les taux et les sources. Les arrondis du CGI vivent à côté, en TypeScript. Tracer cette frontière tôt évite de tordre le moteur.
+**Si tu développes :**
 
-**Mesure avant de migrer.** Sans chiffre de départ, un gain reste une impression.
+- **Monte de version au fil de l'eau.** ComptaOpen a suivi chaque version majeure, de Next.js 14 à 16 et d'AdonisJS 6 à 7. Une version à la fois, les changements cassants restent lisibles. Trois d'un coup, c'est une réécriture.
+- **Rends ton serveur jetable.** Si tu ne peux pas le recréer de zéro avec le dépôt, tes secrets et ta doc, chaque panne devient une enquête.
+- **Écris le pourquoi, pas seulement le quoi.** Le code dit ce qui se passe. Dans six mois, seule une note te dira pourquoi tu as choisi cette base, cette limite ou cette lecture d'un texte de loi.
+- **Plafonne à 0 $ tout ce qui est gratuit.** Une offre gratuite sans limite de dépense peut te facturer au premier pic.
 
-**Une source qu'on ne peut pas ouvrir ne prouve rien.** Héberger les textes demande du stockage et de la rigueur, mais rend chaque fiche vérifiable.
+**Si tu fais construire une app ou un site :**
 
-Pour voir tout ça tourner, [ComptaOpen est en ligne](https://comptaopen.com) : ouvre une fiche, lance le calculateur de salaire net, presse `Ctrl+K`.
+- **Le budget d'hébergement suit l'usage réel.** ComptaOpen tourne en production, staging et monitoring compris, pour environ 16 $ par mois. On change de machine quand les mesures le demandent.
+- **On paie ce qui protège les données**, comme la base managée et ses sauvegardes, et on prend le gratuit partout où il suffit.
+- **La vitesse et la fiabilité se décident dès l'architecture :** contenu rendu sur le serveur, recherche instantanée, et des vérifications automatiques avant chaque mise en ligne.
+
+Tu as un projet d'app ou de site ? [Parlons-en](https://cal.com/rostand-dev/let-s-build-something).

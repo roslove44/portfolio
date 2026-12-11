@@ -135,27 +135,11 @@ salarié . impôts . its:
 - **Reverse calculation:** the gross salary simulator starts from a net figure. Because of the rounding, net pay rises in steps, and one net figure can come from two gross figures. publicodes' solver doesn't see those roundings: I wrote my own bisection, which returns the gross figure and, when there is one, the second possible gross.
 - **Duplicated bracket table:** publicodes can't reuse a bracket table with a different base. So the ITS table is copied for the normal calculation and for the method that smooths out exceptional payments, with a comment reminding me to change both.
 
-**Tests:** 163 cases written in YAML, like the rules, and each expected value becomes a Vitest test. For example, a taxable base of 250,000 F CFA gives 24,000 F CFA of ITS.
-
-**Interpretations:** when the text is ambiguous, the decision is written down. The payroll documentation lists thirteen of them, with an order of sources: the 2026 Tax Code, then the tax administration's 2023 FAQ, then older texts.
-
 ---
 
-## Hosting the sources instead of linking to them
+## Content: checking that sources are still up
 
-Official websites move, and a guide that cites a dead link loses its credibility. A GitHub Action already checks every link in the corpus, on every content change and every Monday ([details in the lychee article](/blog/lychee-dead-links-github-actions)). On top of that, I keep a copy of the texts. One file maps the official URL of a text to its copy in the library:
-
-```json title="src/data/copies.json (excerpt)"
-{
-	"https://sgg.gouv.bj/doc/loi-98-004/": "code-du-travail-du-benin-loi-n-98-004-du-27-janvier-1998"
-}
-```
-
-When a reference has a copy, the sheet shows "Lire le texte" pointing to the library, next to the external source. Otherwise, only the external link. The tools use the same table. Known and documented limit: if a cited URL changes and the table doesn't follow, the button disappears without an error.
-
-**Markdoc for the guides:** this blog runs on MDX, but for a legal corpus I wanted the opposite, content that executes nothing and a schema that validates every tag. Each sheet's references live in its frontmatter (title, URL, note, excerpt of the text), validated by Zod.
-
-**Two audit scripts:** the first builds the graph of links between pages and spots orphans and missing targets (55 pages and 234 links at the last run). The second groups every reference by text: 84 sources for 360 citations.
+Every guide sheet cites its sources, and official websites change address without warning. A GitHub Action checks every link in the corpus with [lychee](https://github.com/lycheeverse/lychee), on every content change and every Monday morning. The full workflow: [Dead links: lychee and a GitHub Action to catch them before your readers do](/blog/lychee-dead-links-github-actions).
 
 ---
 
@@ -171,12 +155,19 @@ Articles and documents go through PostgreSQL full-text search on the backend, we
 
 ---
 
-## What I take away
+## What you can take from it
 
-**The law has rules your engine can't write.** publicodes holds the brackets, the rates and the sources. The Tax Code's roundings live next to it, in TypeScript. Drawing that line early saves you from bending the engine.
+**If you're a developer:**
 
-**Measure before you migrate.** Without a starting figure, a gain is just a feeling.
+- **Upgrade as you go.** ComptaOpen followed every major version, from Next.js 14 to 16 and from AdonisJS 6 to 7. One version at a time, breaking changes stay readable. Three at once is a rewrite.
+- **Make your server disposable.** If you can't rebuild it from scratch with the repository, your secrets and your docs, every outage turns into an investigation.
+- **Write down the why, not just the what.** Code says what happens. Six months from now, only a note will tell you why you picked that database, that limit or that reading of a law.
+- **Cap everything free at $0.** A free tier with no spending limit can bill you at the first spike.
 
-**A source you can't open proves nothing.** Hosting the texts takes storage and discipline, but it makes every sheet verifiable.
+**If you're having an app or a website built:**
 
-To see all of this running, [ComptaOpen is live](https://comptaopen.com): open a guide sheet, try the net salary calculator, press `Ctrl+K`.
+- **The hosting budget follows real usage.** ComptaOpen runs in production, staging and monitoring included, for about $16 a month. The machine changes when the measurements call for it.
+- **Pay for what protects the data**, like the managed database and its backups, and use free tiers wherever they're enough.
+- **Speed and reliability are decided in the architecture:** content rendered on the server, instant search, and automatic checks before every release.
+
+Got an app or website project? [Let's talk](https://cal.com/rostand-dev/let-s-build-something).
