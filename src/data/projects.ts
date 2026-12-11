@@ -17,10 +17,12 @@ export const HIGHLIGHTED_PROJECTS: Project[] = [
 	{
 		key: "comptaopen",
 		type: "saas",
-		status: "in-progress",
+		status: "live",
 		featured: true,
-		date: "2026-01-01",
+		date: "2026-12-08",
 		stack: ["Next.js", "TypeScript", "AdonisJS", "PostgreSQL", "Docker", "Gotenberg", "TipTap"],
+		live: "https://comptaopen.com",
+		blog: "comptaopen-launch",
 		cover: "cover.webp",
 		video: "", // test video done, will replace with a proper demo once I have one
 	},

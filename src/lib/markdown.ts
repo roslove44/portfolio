@@ -93,7 +93,7 @@ export async function buildHomeMarkdown(locale: string): Promise<string> {
 	lines.push("");
 	lines.push(`- ${t("hero.bullet1")}`);
 	lines.push(`- ${t("hero.bullet2_prefix")}Symfony, Next.js ${t("hero.and")} Go${t("hero.bullet2_suffix")}`);
-	lines.push(`- ${t("hero.bullet3_prefix")}ComptaOpen${t("hero.bullet3_suffix")}`);
+	lines.push(`- ${t("hero.bullet3_prefix")}[ComptaOpen](https://comptaopen.com)${t("hero.bullet3_suffix")}`);
 	lines.push("");
 	lines.push(`${t("hero.cta")} — ${t("hero.ctaLink")} : https://cal.com/rostand-dev/let-s-build-something`);
 	lines.push("");

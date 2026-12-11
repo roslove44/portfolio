@@ -51,11 +51,14 @@ export default function Hero() {
 				</Bullet>
 				<Bullet>
 					{t("bullet3_prefix")}
-					<span
-						className="text-text-primary underline decoration-accent/30 underline-offset-4 hover:decoration-accent"
+					<a
+						href="https://comptaopen.com"
+						target="_blank"
+						rel="noopener noreferrer"
+						className="text-text-primary underline decoration-accent/30 underline-offset-4 transition-colors hover:decoration-accent"
 					>
 						ComptaOpen
-					</span>
+					</a>
 					{t("bullet3_suffix")}
 				</Bullet>
 			</ul>

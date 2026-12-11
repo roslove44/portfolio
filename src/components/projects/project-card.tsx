@@ -49,8 +49,8 @@ export default function ProjectCard({ project, t, onClick, showStack = false, sh
 					{t(`${project.key}.name`)}
 				</h3>
 				{showDate && (
-					project.status === "in-progress" ? (
-						<span className="shrink-0 text-xs text-accent">{t("status.in-progress")}</span>
+					project.status && project.status !== "completed" ? (
+						<span className="shrink-0 text-xs text-accent">{t(`status.${project.status}`)}</span>
 					) : (
 						<time className="shrink-0 text-xs text-text-secondary" dateTime={project.date}>
 							{new Date(project.date).toLocaleDateString("en-US", { month: "short", year: "numeric" })}

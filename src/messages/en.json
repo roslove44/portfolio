@@ -16,8 +16,8 @@
     "bullet2_prefix": "I work with ",
     "and": "and",
     "bullet2_suffix": " ; whatever solves the problem best",
-    "bullet3_prefix": "Currently building ",
-    "bullet3_suffix": ", an open platform for business management professionals in West Africa. Details below.",
+    "bullet3_prefix": "I built ",
+    "bullet3_suffix": ", a platform that explains Benin's tax and accounting rules to entrepreneurs in plain language. Live since December 2026, details below.",
     "availability": "Available for freelance work, starting now",
     "cta": "Have a project that needs to actually ship?",
     "ctaLink": "Let's talk here",
@@ -132,6 +132,7 @@
     },
     "status": {
       "in-progress": "In progress",
+      "live": "Live",
       "completed": "Completed"
     },
     "labels": {
@@ -155,14 +156,15 @@
     "comptaopen": {
       "name": "ComptaOpen",
       "role": "Founder & Full Stack Developer",
-      "type": "Public project - in progress",
-      "summary": "Freemium platform centralizing accounting and tax resources, tools and information for business management professionals.",
+      "type": "Public platform",
+      "summary": "So no one in Benin starts a business blind again. I'm an accountant and a developer, and I turned tax law into instant pages, calculations tested against the law, and sources you can open.",
       "desc": [
-        "Resources module : sharing and access to public management documents (theses, templates, legislation, exams)",
-        "Freemium system with member management, tiered access and subscription logic",
-        "Tools module : business calculators and utilities adapted to local tax realities",
-        "Articles module : editorial content on accounting and WAEMU taxation",
-        "Architecture designed to evolve into ComptaOpenLabs, a collaborative ERP built for accounting firms"
+        "Static pages that still know who you are. With Next.js 16 and Cache Components, 141 routes ship prerendered and only the session block streams in.",
+        "A declarative payroll engine (publicodes) where every rule cites the article of law behind it, versioned by date and locked down by 163 test cases.",
+        "A rich editor (Tiptap) for writing, none of it for reading: articles render on the server, code highlighting and math included.",
+        "Search that answers on every keystroke without touching the network: a 127 KB index built at build time, French stemming, typo tolerance.",
+        "Every guide cites its official texts, 360 citations across 84 sources, and a GitHub Action hunts dead links every Monday. When a government site moves, the hosted copy stays.",
+        "Two repositories, more than 2,700 commits and hands-off deployment: every push to main goes through lint, types and tests, then ships to production as a Docker image."
       ]
     },
     "bailto": {

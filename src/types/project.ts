@@ -2,7 +2,7 @@ export type ProjectType = "saas" | "app" | "tool" | "website";
 
 export const PROJECT_TYPES: ProjectType[] = ["saas", "app", "tool", "website"];
 
-export type ProjectStatus = "in-progress" | "completed";
+export type ProjectStatus = "in-progress" | "live" | "completed";
 
 export type Project = {
 	key: string;

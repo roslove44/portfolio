@@ -16,8 +16,8 @@
     "bullet2_prefix": "Je travaille avec ",
     "and": "et",
     "bullet2_suffix": " ; ce qui résout le problème, c'est ce que j'utilise",
-    "bullet3_prefix": "En ce moment je construis ",
-    "bullet3_suffix": ", une plateforme open pour les professionnels de la gestion d'entreprise en Afrique de l'Ouest. Détails ci-dessous.",
+    "bullet3_prefix": "J'ai construit ",
+    "bullet3_suffix": ", une plateforme qui explique simplement le droit fiscal et comptable du Bénin aux entrepreneurs. En ligne depuis décembre 2026, détails ci-dessous.",
     "availability": "Disponible pour des missions, dès maintenant",
     "cta": "Vous avez un projet qui mérite d'être construit ?",
     "ctaLink": "Parlons-en ici",
@@ -132,6 +132,7 @@
     },
     "status": {
       "in-progress": "En cours",
+      "live": "En ligne",
       "completed": "Terminé"
     },
     "labels": {
@@ -155,14 +156,15 @@
     "comptaopen": {
       "name": "ComptaOpen",
       "role": "Fondateur & Développeur Full Stack",
-      "type": "Projet public - en cours",
-      "summary": "Plateforme freemium qui centralise ressources, outils et informations comptables et fiscales pour les professionnels de la gestion d'entreprise.",
+      "type": "Plateforme publique",
+      "summary": "Que plus personne ne crée son entreprise au Bénin à l'aveugle. Je suis comptable et développeur : j'ai transformé le droit fiscal en pages instantanées, en calculs testés contre la loi et en sources qu'on peut ouvrir.",
       "desc": [
-        "Module Ressources : partage et accès à des documents publics de gestion (thèses, modèles, législation, examens)",
-        "Système freemium avec gestion des membres, accès différenciés et logique d'abonnement",
-        "Module Outils : calculateurs et utilitaires métier adaptés aux réalités fiscales locales",
-        "Module Articles : publication de contenu éditorial sur la comptabilité et la fiscalité UEMOA",
-        "Architecture pensée pour évoluer vers ComptaOpenLabs, un ERP collaboratif taillé pour les cabinets comptables"
+        "Des pages statiques qui savent pourtant qui tu es. Avec Next.js 16 et les Cache Components, 141 routes partent prérendues et seul le bloc de session arrive en streaming.",
+        "Un moteur de paie déclaratif (publicodes) où chaque règle cite l'article de loi qui la fonde, versionné par date et verrouillé par 163 cas de test.",
+        "Un éditeur riche (Tiptap) pour écrire, rien de lui pour lire : les articles sont rendus sur le serveur, coloration du code et formules comprises.",
+        "Une recherche qui répond à chaque frappe sans toucher au réseau : un index de 127 Ko construit au build, la racinisation du français, la tolérance aux fautes.",
+        "Chaque fiche cite ses textes officiels, 360 citations sur 84 sources, et une GitHub Action traque les liens morts chaque lundi. Quand un site officiel bouge, la copie hébergée reste.",
+        "Deux dépôts, plus de 2 700 commits et un déploiement sans les mains : chaque push sur main passe lint, types et tests, puis part en production dans une image Docker."
       ]
     },
     "bailto": {
