@@ -1,11 +1,11 @@
 ---
 title: "How ComptaOpen Is Built"
 date: "2026-12-11"
-description: "ComptaOpen's architecture: the stack, hosting for about $16 a month, Tiptap rendered without the editor, payroll in publicodes, hosted legal sources and in-browser search, with numbers and code excerpts."
+description: "ComptaOpen's architecture: the stack, hosting for about $16 a month, Tiptap rendered without the editor, payroll in publicodes, source link checks and client-side search, with numbers and code excerpts."
 tags: ["comptaopen", "nextjs", "architecture", "tiptap", "publicodes"]
 ---
 
-[ComptaOpen](https://comptaopen.com) has been live since December 8, 2026 (introduced in [the launch article](/blog/comptaopen-launch)). This article covers the technical side: the stack, the hosting, then four problems typical of a content platform with user accounts, a rich text editor and calculations that have to follow the law.
+[ComptaOpen](https://comptaopen.com) has been live since December 8, 2026 (introduced in [the launch article](/blog/comptaopen-launch)). This article covers the technical side: the stack, the hosting, then four problems typical of a content platform: a rich text editor, calculations that have to follow the law, sources to monitor and fast search.
 
 ---
 
@@ -22,7 +22,7 @@ tags: ["comptaopen", "nextjs", "architecture", "tiptap", "publicodes"]
 | Frontend  | Next.js (App Router, Cache Components), React, TypeScript, Tailwind CSS            |
 | Content   | Markdoc for the guides, Tiptap 3 for the articles                                  |
 | Calculations | [publicodes](https://github.com/publicodes/publicodes) for payroll                                   |
-| Search    | MiniSearch in the browser for the guides, weighted PostgreSQL full-text (`tsvector`) for the rest |
+| Search    | MiniSearch in the browser for the guides, weighted PostgreSQL full-text search (`tsvector`) for the rest |
 | Backend   | AdonisJS, Lucid, PostgreSQL, Redis                                                 |
 | Documents | Gotenberg to convert Office files to PDF, Tectonic (LaTeX) to compile ATS resumes, react-pdf for tool exports |
 | Payments  | FedaPay for the contributors' wallet                                               |
@@ -46,20 +46,20 @@ One server, free tiers wherever they're enough, and three paid services: the dat
 	caption="The server in the center, its containers around it, and every external service by what it costs."
 />
 
-- **VPS server:** a Hetzner CX33 (4 vCPUs, 8 GB of RAM, 80 GB of SSD) runs the frontend, the API, the scheduled jobs worker, Redis, Gotenberg and the monitoring. Staging lives on the same machine as production. Caddy handles HTTPS with free Let's Encrypt certificates. The hungry services are capped: Gotenberg only gets 1 vCPU and 1.5 GB, so a LibreOffice conversion can never choke the API. _No second server "just in case": the machine will change when the monitoring asks for it, not before._
+- **VPS:** a Hetzner CX33 (4 vCPUs, 8 GB of RAM, 80 GB of SSD) runs the frontend, the API, the scheduler for background jobs, Redis, Gotenberg and the monitoring. Staging lives on the same machine as production. Caddy is the reverse proxy and handles HTTPS with free Let's Encrypt certificates. Resource-hungry services get resource limits: Gotenberg only gets 1 vCPU and 1.5 GB, so a LibreOffice conversion can never choke the API. _No second server "just in case": the machine will change when the monitoring asks for it, not before._
 
-- **CI/CD:** each repository has its own GitHub Actions workflow. A pull request to `main` has to pass lint, formatting, type checks and, on the frontend, the tests. Once it's merged, GitHub builds the Docker image, pushes it to GHCR, then connects to the server over SSH to start it. So the server never builds anything. It all stays within the free plan: only the last ten images are kept, enough to roll back.
+- **CI/CD:** each repository has its own GitHub Actions workflow. A pull request to `main` has to pass lint, formatting, type checks and, on the frontend, the tests. Once it's merged, GitHub Actions builds the Docker image, pushes it to GHCR, then connects to the server over SSH to deploy it. So the server never builds anything. It all stays within the free tier: only the last ten images are kept, enough for a rollback.
 
 - **Free services:**
-  - **Cloudflare:** DNS, proxy, firewall and Turnstile against bots.
-  - **Cloudflare R2:** file storage, 10 GB free, no egress fees.
-  - **PostHog:** analytics.
-  - **Infisical:** secrets.
+  - **Cloudflare:** DNS, proxy, WAF rules and Turnstile against bots.
+  - **Cloudflare R2:** S3-compatible object storage for files, 10 GB free, no egress fees.
+  - **PostHog:** product analytics.
+  - **Infisical:** secrets management.
   - **Brevo:** the email fallback.
-  - **Monitoring:** Beszel and Dozzle, on the server itself. About 75 MB of RAM between them, with alerts on Telegram, where a Grafana and Prometheus stack would have needed 500 MB to 1 GB.
+  - **Monitoring:** Beszel for metrics and Dozzle for container logs, self-hosted on the server. About 75 MB of RAM between them, with alerts on Telegram, where a Grafana and Prometheus stack would have needed 500 MB to 1 GB.
 
 - **Paid external services:**
-  - **PlanetScale:** the Postgres database, managed, in Frankfurt. $5 a month at most, with backups, restores and upgrades included.
+  - **PlanetScale:** managed Postgres, Frankfurt region. $5 a month at most, with backups, restores and upgrades included.
   - **ZeptoMail:** transactional email, on credits. $2 per 10,000 emails, valid for six months.
   - **Domain name:** $11 a year, at Cloudflare.
 
@@ -67,33 +67,35 @@ All in, ComptaOpen runs for about $16 a month, server included, plus ZeptoMail c
 
 ---
 
-## Optimization: static rendering of Tiptap articles
+## Optimization: server-side rendering of Tiptap articles
 
 Articles are written with Tiptap 3 and custom extensions: accounting entries, callouts, card grids, links to a guide sheet, a tool or a library document.
 
-**Problem:** the reading page mounted the full editor in read-only mode (`editable: false`). The browser loaded Tiptap, ProseMirror, lowlight (thirty-odd grammars) and KaTeX, and the article body wasn't in the initial HTML.
+**Problem:** the reading page mounted the full editor in read-only mode (`editable: false`). The client bundle shipped Tiptap, ProseMirror, lowlight (thirty-odd language grammars) and KaTeX, and the article body wasn't in the initial HTML.
 
 **Fix:** `@tiptap/static-renderer` turns the document's JSON into React elements, with no editor. I call it from a Server Component:
 
 ```tsx title="src/components/articles/view/ArticleStaticRenderer.tsx (excerpt)"
-{renderToReactElement({
-	content,
-	extensions: buildArticleExtensions({ editable: false }),
-	options: { nodeMapping: buildArticleNodeMapping(slides, trackClicks) },
-})}
+<div className="tiptap print:mt-4">
+	{renderToReactElement({
+		content,
+		extensions: buildArticleExtensions({ editable: false }),
+		options: { nodeMapping: buildArticleNodeMapping(slides, trackClicks) },
+	})}
+</div>
 ```
 
-Code highlighting and math formulas are computed on the server. Only islands are left on the client: the image and its lightbox, the video, the copy-code button.
+Syntax highlighting and KaTeX formulas are rendered on the server. Only a few interactive islands are left on the client: the image and its lightbox, the video, the copy-code button.
 
-**Pitfall:** `@tiptap/react` doesn't load in a Server Component, because `React.Component` doesn't exist in the `react-server` environment. So the extensions are plain schemas, and the NodeViews are attached on the editor side only. A single extension list serves both.
+**Pitfall:** `@tiptap/react` doesn't load in a Server Component, because `React.Component` doesn't exist in the `react-server` environment. So the extensions are plain schemas, and the NodeViews are attached on the editor side only. A single extension list is shared by the renderer and the editor.
 
-**Result:** on a local production build, no trace of Tiptap, ProseMirror, lowlight or KaTeX in the reading page's JavaScript, and the full article in the initial HTML. I didn't measure the bundle before the migration, so there's no gain in numbers.
+**Result:** on a local production build, no trace of Tiptap, ProseMirror, lowlight or KaTeX in the reading page's JavaScript, and the full article in the initial HTML. I didn't measure the bundle before the migration, so I have no before-and-after figure.
 
 ---
 
 ## Rules engine: payroll in publicodes
 
-**Problem:** the three payroll tools have to follow Benin's law, show the source of every amount, and stay correct when a finance law changes a rate.
+**Problem:** the three payroll tools have to follow Beninese law, show the source of every amount, and stay correct when a finance law changes a rate.
 
 **Fix:** [publicodes](https://github.com/publicodes/publicodes), a declarative rules language. Each rule carries its title, legal references and calculation. Here is the income tax on wages (ITS):
 
@@ -129,27 +131,27 @@ salarié . impôts . its:
 	caption="The net salary calculator's mechanism. Every node shows its legal sources."
 />
 
-**Pitfalls:** publicodes doesn't cover everything, three cases are handled outside the engine.
+**Pitfalls:** publicodes doesn't cover everything: three cases are handled outside the engine.
 
-- **Rounding:** Article 514 of the General Tax Code rounds the taxable base down to the thousand, and the tax to the ten. The current version of publicodes can't express `floor(x / 1000) * 1000`, so these roundings live in a TypeScript layer around the engine. I opened [an issue](https://github.com/publicodes/publicodes/issues/820) with publicodes, and rounding to a multiple is now available in their v2. I'm waiting for it to be stable before moving ComptaOpen to it.
-- **Reverse calculation:** the gross salary simulator starts from a net figure. Because of the rounding, net pay rises in steps, and one net figure can come from two gross figures. publicodes' solver doesn't see those roundings: I wrote my own bisection, which returns the gross figure and, when there is one, the second possible gross.
+- **Rounding:** Article 514 of the General Tax Code rounds the taxable base down to the thousand, and the tax to the ten. The current version of publicodes can't express `floor(x / 1000) * 1000`, so these rounding rules live in a TypeScript wrapper around the engine. I opened [an issue](https://github.com/publicodes/publicodes/issues/820) on the publicodes repository, and rounding to a multiple is now available in their v2. I'm waiting for it to be stable before migrating ComptaOpen.
+- **Reverse calculation:** the gross salary simulator starts from a net figure. Because of the rounding, net pay follows a sawtooth curve as gross pay grows, and one net figure can come from two gross figures. publicodes' solver doesn't see those roundings: I wrote my own binary search, which returns the gross figure and, when there is one, the second possible gross.
 - **Duplicated bracket table:** publicodes can't reuse a bracket table with a different base. So the ITS table is copied for the normal calculation and for the method that smooths out exceptional payments, with a comment reminding me to change both.
 
 ---
 
 ## Content: checking that sources are still up
 
-Every guide sheet cites its sources, and official websites change address without warning. A GitHub Action checks every link in the corpus with [lychee](https://github.com/lycheeverse/lychee), on every content change and every Monday morning. The full workflow: [Dead links: lychee and a GitHub Action to catch them before your readers do](/blog/lychee-dead-links-github-actions).
+Every guide sheet cites its sources, and official websites change address without warning. A GitHub Action checks every link in the corpus with **lychee**, on every push to the content and on a cron every Monday morning. The full workflow: [Dead links: lychee and a GitHub Action to catch them before your readers do](/blog/lychee-dead-links-github-actions).
 
 ---
 
-## Optimization: in-browser search
+## Optimization: client-side search
 
 **Problem:** `Ctrl+K` opens search from any page, and every keystroke asked the server: 300 ms of debounce, then a network round trip before the first result.
 
-**Fix:** a prerendered route builds the guides index at build time, 127 KB gzipped. The palette downloads it the first time it opens, then searches on every keystroke, with no debounce and no network. The engine, MiniSearch with French stemming and stop words, is the same file on the server and in the browser, and a test checks that both return the same results.
+**Fix:** a prerendered route builds the guides index at build time, 127 KB gzipped. The command palette downloads it the first time it opens, then searches on every keystroke, with no debounce and no network. The engine, MiniSearch with French stemming and stop words, is the same module on the server and the client, and a test checks that both return the same results.
 
-**Pitfall:** typo tolerance also turns "acompte" (a down payment) into "compte" (an account). So it only kicks in when the exact words find nothing, and only for words longer than five letters. Search runs three passes: all exact words, then all words with tolerance, then any one of them.
+**Pitfall:** fuzzy matching (typo tolerance) also turns "acompte" (a down payment) into "compte" (an account). So it only kicks in when the exact words find nothing, and only for words longer than five letters. Search runs three passes: all exact words, then all words with tolerance, then any one of them.
 
 Articles and documents go through PostgreSQL full-text search on the backend, weighted so the title counts more than the body.
 
@@ -166,8 +168,8 @@ Articles and documents go through PostgreSQL full-text search on the backend, we
 
 **If you're having an app or a website built:**
 
-- **The hosting budget follows real usage.** ComptaOpen runs in production, staging and monitoring included, for about $16 a month. The machine changes when the measurements call for it.
+- **The hosting budget follows real usage.** ComptaOpen runs in production, staging and monitoring included, for about $16 a month. You scale when the metrics call for it.
 - **Pay for what protects the data**, like the managed database and its backups, and use free tiers wherever they're enough.
-- **Speed and reliability are decided in the architecture:** content rendered on the server, instant search, and automatic checks before every release.
+- **Speed and reliability are decided in the architecture:** content rendered on the server, instant search, and CI that blocks regressions before every release.
 
 Got an app or website project? [Let's talk](https://cal.com/rostand-dev/let-s-build-something).

@@ -1,11 +1,11 @@
 ---
 title: "Comment ComptaOpen est construit"
 date: "2026-12-11"
-description: "L'architecture de ComptaOpen : la stack, l'hébergement pour environ 16 $ par mois, le rendu Tiptap sans éditeur, la paie en publicodes, les sources hébergées et la recherche dans le navigateur, chiffres et extraits de code à l'appui."
+description: "L'architecture de ComptaOpen : la stack, l'hébergement pour environ 16 $ par mois, le rendu Tiptap sans éditeur, la paie en publicodes, la vérification des sources et la recherche côté client, chiffres et extraits de code à l'appui."
 tags: ["comptaopen", "nextjs", "architecture", "tiptap", "publicodes"]
 ---
 
-[ComptaOpen](https://comptaopen.com) est en ligne depuis le 8 décembre 2026 (présentation dans [l'article de lancement](/fr/blog/comptaopen-launch)). Cet article couvre la partie technique : la stack, l'hébergement, puis quatre problèmes typiques d'une plateforme de contenu avec des comptes utilisateurs, un éditeur riche et des calculs qui doivent suivre la loi.
+[ComptaOpen](https://comptaopen.com) est en ligne depuis le 8 décembre 2026 (présentation dans [l'article de lancement](/fr/blog/comptaopen-launch)). Cet article couvre la partie technique : la stack, l'hébergement, puis quatre problèmes typiques d'une plateforme de contenu : un éditeur riche, des calculs qui doivent suivre la loi, des sources à surveiller et une recherche rapide.
 
 ---
 
@@ -22,7 +22,7 @@ tags: ["comptaopen", "nextjs", "architecture", "tiptap", "publicodes"]
 | Front     | Next.js (App Router, Cache Components), React, TypeScript, Tailwind CSS                                                               |
 | Contenu   | Markdoc pour les guides, Tiptap 3 pour les articles                                                                                   |
 | Calculs   | [publicodes](https://github.com/publicodes/publicodes) pour la paie                                                                   |
-| Recherche | MiniSearch dans le navigateur pour les guides, plein texte PostgreSQL pondéré (`tsvector`) pour le reste                              |
+| Recherche | MiniSearch dans le navigateur pour les guides, full-text PostgreSQL pondéré (`tsvector`) pour le reste                                |
 | Back      | AdonisJS, Lucid, PostgreSQL, Redis                                                                                                    |
 | Documents | Gotenberg pour convertir les fichiers Office en PDF, Tectonic (LaTeX) pour compiler les CV ATS, react-pdf pour les exports des outils |
 | Paiement  | FedaPay pour le portefeuille des contributeurs                                                                                        |
@@ -46,20 +46,20 @@ Un seul serveur, des offres gratuites partout où elles suffisent, et trois serv
   caption="Le serveur au centre, ses conteneurs autour, et chaque service externe selon ce qu'il coûte."
 />
 
-- **Serveur VPS :** un Hetzner CX33 (4 vCPU, 8 Go de RAM, 80 Go de SSD) fait tourner le front, l'API, le worker des tâches planifiées, Redis, Gotenberg et le monitoring. Le staging vit sur la même machine que la production. Caddy gère le HTTPS avec des certificats Let's Encrypt gratuits. Les services gourmands sont bridés : Gotenberg n'a droit qu'à 1 vCPU et 1,5 Go, pour qu'une conversion LibreOffice n'étouffe jamais l'API. _Pas de deuxième serveur « au cas où » : la machine changera quand le monitoring le demandera, pas avant._
+- **VPS :** un Hetzner CX33 (4 vCPU, 8 Go de RAM, 80 Go de SSD) fait tourner le front, l'API, le scheduler, Redis, Gotenberg et le monitoring. Le staging vit sur la même machine que la production. Caddy sert de reverse proxy et gère le HTTPS avec des certificats Let's Encrypt gratuits. Les services gourmands ont des limites de ressources : Gotenberg est plafonné à 1 vCPU et 1,5 Go, pour qu'une conversion LibreOffice n'étouffe jamais l'API. _Pas de deuxième serveur « au cas où » : la machine changera quand le monitoring le demandera, pas avant._
 
-- **CI/CD :** chaque dépôt a son workflow GitHub Actions. Une pull request vers `main` doit passer le lint, le formatage, la vérification des types et, côté front, les tests. Une fois la PR fusionnée, GitHub construit l'image Docker, la pousse sur GHCR, puis se connecte au serveur en SSH pour la lancer. Le serveur ne compile donc jamais rien. Le tout reste dans le plan gratuit : on ne garde que les dix dernières images, de quoi revenir en arrière.
+- **CI/CD :** chaque dépôt a son workflow GitHub Actions. Une pull request vers `main` doit passer le lint, le formatage, la vérification des types et, côté front, les tests. Une fois la PR mergée, GitHub Actions build l'image Docker, la push sur GHCR, puis se connecte au serveur en SSH pour la déployer. Le serveur ne build donc jamais rien. Le tout reste dans l'offre gratuite : on ne garde que les dix dernières images, de quoi faire un rollback.
 
 - **Services gratuits :**
-  - **Cloudflare :** DNS, proxy, pare-feu et Turnstile contre les robots.
-  - **Cloudflare R2 :** le stockage des fichiers, 10 Go gratuits, sans frais de sortie.
-  - **PostHog :** la mesure d'audience.
-  - **Infisical :** les secrets.
-  - **Brevo :** le secours pour les e-mails.
-  - **Monitoring :** Beszel et Dozzle, sur le serveur lui-même. Environ 75 Mo de RAM à eux deux, avec des alertes sur Telegram, là où une stack Grafana et Prometheus en aurait demandé entre 500 Mo et 1 Go.
+  - **Cloudflare :** DNS, proxy, règles WAF et Turnstile contre les bots.
+  - **Cloudflare R2 :** le stockage objet des fichiers, compatible S3, 10 Go gratuits, sans frais d'egress.
+  - **PostHog :** l'analytics produit.
+  - **Infisical :** la gestion des secrets.
+  - **Brevo :** le fallback pour les e-mails.
+  - **Monitoring :** Beszel pour les métriques et Dozzle pour les logs des conteneurs, auto-hébergés sur le serveur. Environ 75 Mo de RAM à eux deux, avec des alertes sur Telegram, là où une stack Grafana et Prometheus en aurait demandé entre 500 Mo et 1 Go.
 
 - **Services externes payants :**
-  - **PlanetScale :** la base Postgres, managée, à Francfort. 5 $ par mois au plus, sauvegardes, restaurations et mises à jour comprises.
+  - **PlanetScale :** Postgres managé, région Francfort. 5 $ par mois au plus, backups, restauration et mises à jour inclus.
   - **ZeptoMail :** les e-mails transactionnels, au crédit. 2 $ les 10 000 e-mails, valables six mois.
   - **Nom de domaine :** 11 $ par an, chez Cloudflare.
 
@@ -67,27 +67,27 @@ Au total, ComptaOpen tourne pour environ 16 $ par mois, serveur compris, plus le
 
 ---
 
-## Optimisation : rendu statique des articles Tiptap
+## Optimisation : rendu serveur des articles Tiptap
 
 Les articles s'écrivent avec Tiptap 3 et des extensions maison : écritures comptables, encadrés, grilles de cartes, liens vers une fiche, un outil ou un document de la bibliothèque.
 
-**Problème :** la page de lecture montait l'éditeur complet en lecture seule (`editable: false`). Le navigateur chargeait Tiptap, ProseMirror, lowlight (une trentaine de grammaires) et KaTeX, et le corps de l'article n'était pas dans le HTML initial.
+**Problème :** la page de lecture montait l'éditeur complet en lecture seule (`editable: false`). Le bundle client embarquait Tiptap, ProseMirror, lowlight (une trentaine de grammaires de langages) et KaTeX, et le corps de l'article n'était pas dans le HTML initial.
 
 **Solution :** `@tiptap/static-renderer` transforme le JSON du document en éléments React, sans éditeur. Je l'appelle dans un Server Component :
 
 ```tsx title="src/components/articles/view/ArticleStaticRenderer.tsx (extrait)"
-{
-  renderToReactElement({
+<div className="tiptap print:mt-4">
+  {renderToReactElement({
     content,
     extensions: buildArticleExtensions({ editable: false }),
     options: { nodeMapping: buildArticleNodeMapping(slides, trackClicks) },
-  });
-}
+  })}
+</div>
 ```
 
-La coloration du code et les formules sont calculées sur le serveur. Côté client, il ne reste que des îlots : l'image et sa lightbox, la vidéo, le bouton de copie du code.
+La coloration syntaxique et les formules KaTeX sont rendues côté serveur. Côté client, il ne reste que des îlots interactifs : l'image et sa lightbox, la vidéo, le bouton de copie du code.
 
-**Piège :** `@tiptap/react` ne se charge pas dans un Server Component, parce que `React.Component` n'existe pas dans l'environnement `react-server`. Les extensions sont donc de simples schémas, et les NodeViews ne s'y branchent que côté éditeur. Une seule liste d'extensions sert les deux.
+**Piège :** `@tiptap/react` ne se charge pas dans un Server Component, parce que `React.Component` n'existe pas dans l'environnement `react-server`. Les extensions sont donc de simples schémas, et les NodeViews ne s'y branchent que côté éditeur. Une seule liste d'extensions est partagée entre le rendu et l'éditeur.
 
 **Résultat :** sur un build de production local, plus aucune trace de Tiptap, ProseMirror, lowlight ou KaTeX dans le JavaScript de la page de lecture, et l'article complet dans le HTML initial. Je n'ai pas mesuré le bundle avant la migration, donc pas de gain chiffré.
 
@@ -122,7 +122,7 @@ salarié . impôts . its:
             - taux: 30%
 ```
 
-- **Références :** les règles de paie en comptent 103 blocs. Le site les affiche dans le mécanisme de calcul : chaque nœud du graphe montre l'article qui le fonde.
+- **Références :** les règles de paie comptent 103 blocs de références. Le site les affiche dans le mécanisme de calcul : chaque nœud du graphe montre l'article qui le fonde.
 - **Dates :** chaque barème vit sous une condition `date de paie >= ...`. Une loi de finances qui change un taux ajoute un bloc, et une paie de 2026 se recalcule toujours avec les règles de 2026.
 
 <BlogImage
@@ -131,29 +131,29 @@ salarié . impôts . its:
   caption="Le mécanisme du calculateur de salaire net. Chaque nœud affiche ses sources légales."
 />
 
-**Pièges :** publicodes ne couvre pas tout, trois cas sont gérés en dehors du moteur.
+**Pièges :** publicodes ne couvre pas tout : trois cas sont gérés en dehors du moteur.
 
-- **Arrondis :** l'article 514 du Code général des impôts arrondit la base imposable au millier inférieur, et l'impôt à la dizaine. La version actuelle de publicodes ne sait pas exprimer `floor(x / 1000) * 1000`, donc ces arrondis vivent dans une couche TypeScript autour du moteur. J'ai ouvert [une issue](https://github.com/publicodes/publicodes/issues/820) chez publicodes, et l'arrondi à un multiple est maintenant disponible dans leur v2. J'attends qu'elle soit stable pour la passer dans ComptaOpen.
-- **Calcul inverse :** le simulateur de salaire brut part d'un net. Avec les arrondis, le net monte en dents de scie, et un même net peut venir de deux bruts. Le solveur de publicodes ne voit pas ces arrondis : j'ai écrit ma propre dichotomie, qui renvoie le brut et, s'il existe, le second brut possible.
-- **Barème dupliqué :** publicodes ne réutilise pas un barème avec une autre assiette. Le barème de l'ITS est donc copié pour le calcul normal et pour la méthode d'atténuation des rémunérations exceptionnelles, avec un commentaire qui rappelle de modifier les deux.
+- **Arrondis :** l'article 514 du Code général des impôts arrondit la base imposable au millier inférieur, et l'impôt à la dizaine. La version actuelle de publicodes ne sait pas exprimer `floor(x / 1000) * 1000`, donc ces arrondis vivent dans un wrapper TypeScript autour du moteur. J'ai ouvert [une issue](https://github.com/publicodes/publicodes/issues/820) chez publicodes, et l'arrondi à un multiple est maintenant disponible dans leur v2. J'attends qu'elle soit stable pour migrer ComptaOpen.
+- **Calcul inverse :** le simulateur de salaire brut part d'un net. Avec les arrondis, le net monte en dents de scie, et un même net peut venir de deux bruts. Le solveur de publicodes ne voit pas ces arrondis : j'ai écrit ma propre recherche dichotomique, qui renvoie le brut et, s'il existe, le second brut possible.
+- **Barème dupliqué :** publicodes ne permet pas de réutiliser un barème avec une autre assiette. Le barème de l'ITS est donc copié pour le calcul normal et pour la méthode d'atténuation des rémunérations exceptionnelles, avec un commentaire qui rappelle de modifier les deux.
 
 ---
 
 ## Contenu : vérifier la disponibilité des sources
 
-Chaque fiche cite ses sources, et les sites officiels changent d'adresse sans prévenir. Une GitHub Action vérifie chaque lien du corpus avec **lychee**, à chaque modification du contenu et chaque lundi matin. Le détail du workflow : [Liens morts : lychee et une GitHub Action pour les attraper avant tes lecteurs](/fr/blog/lychee-dead-links-github-actions).
+Chaque fiche cite ses sources, et les sites officiels changent d'adresse sans prévenir. Une GitHub Action vérifie chaque lien du corpus avec **lychee**, à chaque push sur le contenu et en cron chaque lundi matin. Le détail du workflow : [Liens morts : lychee et une GitHub Action pour les attraper avant tes lecteurs](/fr/blog/lychee-dead-links-github-actions).
 
 ---
 
-## Optimisation : recherche dans le navigateur
+## Optimisation : recherche côté client
 
 **Problème :** `Ctrl+K` ouvre la recherche depuis n'importe quelle page, et chaque frappe interrogeait le serveur : 300 ms de debounce, puis un aller-retour réseau avant le premier résultat.
 
-**Solution :** une route prérendue construit l'index des guides au build, 127 Ko en gzip. La palette le télécharge à sa première ouverture, puis cherche à chaque frappe, sans debounce et sans réseau. Le moteur, MiniSearch avec la racinisation et les mots vides du français, est le même fichier côté serveur et côté navigateur, et un test vérifie que les deux renvoient les mêmes résultats.
+**Solution :** une route prérendue construit l'index des guides au build, 127 Ko en gzip. La command palette le télécharge à sa première ouverture, puis cherche à chaque frappe, sans debounce et sans réseau. Le moteur, MiniSearch avec le stemming et les stop words du français, est le même module côté serveur et côté client, et un test vérifie que les deux renvoient les mêmes résultats.
 
-**Piège :** la tolérance aux fautes de frappe transforme aussi « acompte » en « compte ». Elle ne s'active donc que si les mots exacts ne trouvent rien, et seulement sur les mots de plus de cinq lettres. La recherche fait trois passes : tous les mots exacts, puis tous les mots avec tolérance, puis n'importe lequel d'entre eux.
+**Piège :** le fuzzy matching (tolérance aux fautes de frappe) transforme aussi « acompte » en « compte ». Elle ne s'active donc que si les mots exacts ne trouvent rien, et seulement sur les mots de plus de cinq lettres. La recherche fait trois passes : tous les mots exacts, puis tous les mots avec tolérance, puis n'importe lequel d'entre eux.
 
-Les articles et les documents passent par la recherche plein texte de PostgreSQL côté back, pondérée pour que le titre compte plus que le corps.
+Les articles et les documents passent par la recherche full-text de PostgreSQL côté back, pondérée pour que le titre compte plus que le corps.
 
 ---
 
@@ -161,15 +161,15 @@ Les articles et les documents passent par la recherche plein texte de PostgreSQL
 
 **Si tu développes :**
 
-- **Monte de version au fil de l'eau.** ComptaOpen a suivi chaque version majeure, de Next.js 14 à 16 et d'AdonisJS 6 à 7. Une version à la fois, les changements cassants restent lisibles. Trois d'un coup, c'est une réécriture.
+- **Monte de version au fil de l'eau.** ComptaOpen a suivi chaque version majeure, de Next.js 14 à 16 et d'AdonisJS 6 à 7. Une version à la fois, les breaking changes restent lisibles. Trois d'un coup, c'est une réécriture.
 - **Rends ton serveur jetable.** Si tu ne peux pas le recréer de zéro avec le dépôt, tes secrets et ta doc, chaque panne devient une enquête.
 - **Écris le pourquoi, pas seulement le quoi.** Le code dit ce qui se passe. Dans six mois, seule une note te dira pourquoi tu as choisi cette base, cette limite ou cette lecture d'un texte de loi.
 - **Plafonne à 0 $ tout ce qui est gratuit.** Une offre gratuite sans limite de dépense peut te facturer au premier pic.
 
 **Si tu fais construire une app ou un site :**
 
-- **Le budget d'hébergement suit l'usage réel.** ComptaOpen tourne en production, staging et monitoring compris, pour environ 16 $ par mois. On change de machine quand les mesures le demandent.
+- **Le budget d'hébergement suit l'usage réel.** ComptaOpen tourne en production, staging et monitoring compris, pour environ 16 $ par mois. On scale quand les métriques le demandent.
 - **On paie ce qui protège les données**, comme la base managée et ses sauvegardes, et on prend le gratuit partout où il suffit.
-- **La vitesse et la fiabilité se décident dès l'architecture :** contenu rendu sur le serveur, recherche instantanée, et des vérifications automatiques avant chaque mise en ligne.
+- **La vitesse et la fiabilité se décident dès l'architecture :** contenu rendu sur le serveur, recherche instantanée, et une CI qui bloque les régressions avant chaque mise en production.
 
 Tu as un projet d'app ou de site ? [Parlons-en](https://cal.com/rostand-dev/let-s-build-something).
