@@ -105,6 +105,7 @@
     "title": "Activity",
     "total": "{count} contributions in the last year",
     "bestDay": "Best day of the year",
+    "outlierDay": "Off-the-charts day",
     "less": "Less",
     "more": "More",
     "months": {

@@ -21,6 +21,11 @@ function getThresholds(weeks: ContributionWeek[]): number[] {
 	return [0.25, 0.5, 0.75].map((p) => active[Math.min(active.length - 1, Math.floor(p * active.length))]);
 }
 
+// Tukey's far-out fence: a day above Q3 + 3 × IQR is out of the norm
+function getOutlierFence(thresholds: number[]): number {
+	return thresholds[2] + 3 * (thresholds[2] - thresholds[0]);
+}
+
 function getLevel(count: number, thresholds: number[]): number {
 	if (count === 0) return 0;
 	const level = thresholds.findIndex((threshold) => count <= threshold);
@@ -48,6 +53,10 @@ export default function ContributionGraph({ weeks, totalContributions }: Props) 
 
 	const thresholds = getThresholds(weeks);
 	const record = Math.max(0, ...weeks.flatMap((w) => w.contributionDays.map((d) => d.contributionCount)));
+	const fence = getOutlierFence(thresholds);
+	const isOutlier = (count: number) => count > 0 && count > fence;
+	// From 55% of the violet at the fence to 100% for the record, so the outliers compare to each other
+	const outlierShade = (count: number) => 55 + (45 * (count - fence)) / (record - fence);
 
 	const handleMouseEnter = useCallback((e: React.MouseEvent, day: ContributionDay) => {
 		const rect = e.currentTarget.getBoundingClientRect();
@@ -70,7 +79,7 @@ export default function ContributionGraph({ weeks, totalContributions }: Props) 
 	);
 
 	return (
-		<div className="mt-4">
+		<div className="mt-4 [--outlier:#8b41d5] dark:[--outlier:#a98ff2]">
 			<div className="overflow-x-auto [scrollbar-width:thin] pb-2">
 				<div className="inline-flex gap-0.75" role="img" aria-label={t("total", { count: totalContributions.toLocaleString(locale) })}>
 					{/* Day labels */}
@@ -94,7 +103,8 @@ export default function ContributionGraph({ weeks, totalContributions }: Props) 
 							{week.contributionDays.map((day, di) => (
 								<div
 									key={di}
-									className={`h-2.5 w-2.5 rounded-xs ${LEVEL_CLASSES[getLevel(day.contributionCount, thresholds)]}`}
+									className={`h-2.5 w-2.5 rounded-xs ${isOutlier(day.contributionCount) ? "" : LEVEL_CLASSES[getLevel(day.contributionCount, thresholds)]}`}
+									style={isOutlier(day.contributionCount) ? { backgroundColor: `color-mix(in srgb, var(--outlier) ${outlierShade(day.contributionCount)}%, transparent)` } : undefined}
 									onMouseEnter={(e) => handleMouseEnter(e, day)}
 									onMouseLeave={handleMouseLeave}
 								/>
@@ -131,10 +141,10 @@ export default function ContributionGraph({ weeks, totalContributions }: Props) 
 							{" — "}
 							{tooltip.count} {tooltip.count === 1 ? "contribution" : "contributions"}
 						</span>
-						{record > 0 && tooltip.count === record && (
+						{(isOutlier(tooltip.count) || (record > 0 && tooltip.count === record)) && (
 							<span className="mt-0.5 flex items-center gap-1 font-medium">
-								<Flame size={12} className="text-orange-500" aria-hidden="true" />
-								{t("bestDay")}
+								<Flame size={12} className="text-red-500" aria-hidden="true" />
+								{tooltip.count === record ? t("bestDay") : t("outlierDay")}
 							</span>
 						)}
 					</div>
