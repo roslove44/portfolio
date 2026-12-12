@@ -14,7 +14,7 @@ import ReadingProgress from "@/components/blog/reading-progress";
 import BlogCover from "@/components/blog/blog-cover";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/data/constants";
-import { buildMetadataAlternates, localeUrl, buildBreadcrumbLd } from "@/lib/metadata";
+import { buildMetadataAlternates, localeUrl, buildBreadcrumbLd, blogLdId, PERSON_ID, WEBSITE_ID } from "@/lib/metadata";
 import { UserAvatar } from "@/components/ui/user-avatar";
 
 export function generateStaticParams() {
@@ -103,12 +103,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
 				name: post.title,
 				description: post.description,
 				inLanguage: locale === "fr" ? "fr" : "en",
-				isPartOf: { "@id": `${SITE_URL}/#website` },
+				isPartOf: { "@id": WEBSITE_ID },
 				breadcrumb: { "@id": `${url}#breadcrumb` },
 				primaryImageOfPage: { "@id": coverLd["@id"] },
 				mainEntity: { "@id": articleId },
 				datePublished: post.date,
-				...(post.updatedAt && { dateModified: post.updatedAt }),
+				dateModified: post.updatedAt ?? post.date,
 			},
 			{
 				"@type": "BlogPosting",
@@ -119,14 +119,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
 				inLanguage: locale === "fr" ? "fr" : "en",
 				mainEntityOfPage: { "@id": pageId },
 				datePublished: post.date,
-				...(post.updatedAt && { dateModified: post.updatedAt }),
+				dateModified: post.updatedAt ?? post.date,
 				image: coverLd,
 				...(post.tags && { keywords: post.tags }),
 				wordCount,
 				timeRequired: `PT${readingTime}M`,
-				author: { "@id": `${SITE_URL}/#person` },
-				publisher: { "@id": `${SITE_URL}/#person` },
-				isPartOf: { "@id": `${SITE_URL}/#blog` },
+				author: { "@id": PERSON_ID },
+				publisher: { "@id": PERSON_ID },
+				isPartOf: { "@id": blogLdId(locale) },
 			},
 		],
 	};

@@ -9,7 +9,7 @@ import Script from "next/script";
 import type { Metadata } from "next";
 import { routing } from "@/i18n/routing";
 import { SITE_URL, TWITTER_HANDLE, SOCIAL_LINKS, STACK_CATEGORIES } from "@/data/constants";
-import { buildMetadataAlternates, localeUrl, buildAvatarImageObject, AVATAR_ID } from "@/lib/metadata";
+import { buildMetadataAlternates, localeUrl, buildAvatarImageObject, AVATAR_ID, PERSON_ID, WEBSITE_ID, COMPTAOPEN_ORG_ID } from "@/lib/metadata";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import ThemeCookieSync from "@/components/ui/theme-cookie-sync";
@@ -72,8 +72,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 			...buildMetadataAlternates(locale),
 			types: {
 				"application/rss+xml": [
-					{ url: "/feed.xml", title: "Rostand MIGAN — Blog (EN)" },
-					{ url: "/feed-fr.xml", title: "Rostand MIGAN — Blog (FR)" },
+					{ url: "/feed.xml", title: "Blog | Rostand MIGAN (EN)" },
+					{ url: "/feed-fr.xml", title: "Blog | Rostand MIGAN (FR)" },
 				],
 			},
 		},
@@ -109,21 +109,28 @@ export default async function LocaleLayout({ children, params }: { children: Rea
 							"@graph": [
 								{
 									"@type": "WebSite",
-									"@id": `${SITE_URL}/#website`,
+									"@id": WEBSITE_ID,
 									name: "Rostand MIGAN",
 									url: SITE_URL,
 									inLanguage: ["en", "fr"],
-									author: { "@id": `${SITE_URL}/#person` },
-									publisher: { "@id": `${SITE_URL}/#person` },
+									author: { "@id": PERSON_ID },
+									publisher: { "@id": PERSON_ID },
 								},
 								{
 									"@type": "Person",
-									"@id": `${SITE_URL}/#person`,
+									"@id": PERSON_ID,
 									name: "Rostand MIGAN",
 									alternateName: ["Rostand", "Rostand Migan", "Migan Rostand", "Roslove", "roslove44", "rostand_dev"],
 									url: SITE_URL,
 									image: { "@id": AVATAR_ID },
 									jobTitle: "Full-Stack Developer",
+									worksFor: {
+										"@type": "Organization",
+										"@id": COMPTAOPEN_ORG_ID,
+										name: "ComptaOpen",
+										url: "https://comptaopen.com",
+										founder: { "@id": PERSON_ID },
+									},
 									description: "Full stack developer building web applications, SaaS platforms and developer tools. Comfortable across the entire stack, from React and Next.js to Symfony, Node.js and Go.",
 									knowsAbout: [
 										"Full-Stack Development", "Fintech", "SaaS", "Open Source",

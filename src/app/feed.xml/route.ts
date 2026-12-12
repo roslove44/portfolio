@@ -24,8 +24,8 @@ export function GET() {
 	const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
-		<title>Rostand MIGAN — Blog</title>
-		<link>${SITE_URL}</link>
+		<title>Blog | Rostand MIGAN</title>
+		<link>${localeUrl("en", "/blog")}</link>
 		<description>Full stack developer. I build, I ship, I solve real problems.</description>
 		<language>en</language>
 		<atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>

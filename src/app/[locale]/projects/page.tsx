@@ -3,9 +3,8 @@ import type { Metadata, ResolvingMetadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import ProjectsList from "@/components/projects/projects-list";
-import { SITE_URL } from "@/data/constants";
 import { PROJECTS } from "@/data/projects";
-import { buildMetadataAlternates, localeUrl, buildBreadcrumbLd } from "@/lib/metadata";
+import { buildMetadataAlternates, localeUrl, buildBreadcrumbLd, PERSON_ID, WEBSITE_ID } from "@/lib/metadata";
 
 const TYPE_TO_SCHEMA: Record<string, string> = {
 	saas: "SoftwareApplication",
@@ -37,7 +36,7 @@ async function buildCollectionLd(locale: string) {
 					applicationCategory: "BusinessApplication",
 					operatingSystem: "Web",
 				}),
-				author: { "@id": `${SITE_URL}/#person` },
+				author: { "@id": PERSON_ID },
 			},
 		};
 	});
@@ -49,8 +48,8 @@ async function buildCollectionLd(locale: string) {
 		url,
 		inLanguage: locale === "fr" ? "fr" : "en",
 		name: t("pageTitle"),
-		isPartOf: { "@id": `${SITE_URL}/#website` },
-		about: { "@id": `${SITE_URL}/#person` },
+		isPartOf: { "@id": WEBSITE_ID },
+		about: { "@id": PERSON_ID },
 		mainEntity: {
 			"@type": "ItemList",
 			numberOfItems: items.length,

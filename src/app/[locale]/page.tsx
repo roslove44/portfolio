@@ -1,4 +1,4 @@
-import { setRequestLocale } from "next-intl/server";
+import { setRequestLocale, getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import Hero from "@/components/sections/hero";
 import Stack from "@/components/sections/stack";
@@ -6,8 +6,7 @@ import Activity from "@/components/sections/activity";
 import Projects from "@/components/sections/projects";
 import Resume from "@/components/sections/resume";
 import Blog from "@/components/sections/blog";
-import { SITE_URL } from "@/data/constants";
-import { buildMetadataAlternates, localeUrl, buildAvatarImageObject, AVATAR_ID } from "@/lib/metadata";
+import { buildMetadataAlternates, localeUrl, buildAvatarImageObject, AVATAR_ID, PERSON_ID, WEBSITE_ID } from "@/lib/metadata";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
@@ -20,6 +19,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 	const { locale } = await params;
 	setRequestLocale(locale);
 
+	const tm = await getTranslations({ locale, namespace: "metadata" });
 	const url = localeUrl(locale);
 	const profilePageLd = {
 		"@context": "https://schema.org",
@@ -27,12 +27,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 		"@id": `${url}#profilepage`,
 		url,
 		inLanguage: locale === "fr" ? "fr" : "en",
-		name: "Rostand MIGAN — Full Stack Developer",
+		name: tm("title"),
 		primaryImageOfPage: buildAvatarImageObject(),
 		image: { "@id": AVATAR_ID },
-		mainEntity: { "@id": `${SITE_URL}/#person` },
-		about: { "@id": `${SITE_URL}/#person` },
-		isPartOf: { "@id": `${SITE_URL}/#website` },
+		mainEntity: { "@id": PERSON_ID },
+		about: { "@id": PERSON_ID },
+		isPartOf: { "@id": WEBSITE_ID },
 	};
 
 	return (

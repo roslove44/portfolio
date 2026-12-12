@@ -56,6 +56,17 @@ export function buildBreadcrumbLd(locale: string, path: string, crumbs: Breadcru
 	};
 }
 
+export const PERSON_ID = `${SITE_URL}/#person`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+
+// One Blog entity per language: the EN and FR listings have different URLs and content
+export function blogLdId(locale: string): string {
+	return `${localeUrl(locale, "/blog")}#blog`;
+}
+
+// Same @id as the Organization declared on comptaopen.com, so both sites describe one entity
+export const COMPTAOPEN_ORG_ID = "https://comptaopen.com/#organization";
+
 export const AVATAR_ID = `${SITE_URL}/#avatar`;
 export const AVATAR_URL = `${SITE_URL}${AVATAR.path}`;
 
