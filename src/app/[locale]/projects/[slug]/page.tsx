@@ -8,9 +8,10 @@ import { routing } from "@/i18n/routing";
 import { PROJECTS, PROJECTS_BY_DATE, getProject } from "@/data/projects";
 import { getBlogPost } from "@/lib/blog";
 import { buildMetadataAlternates, localeUrl, buildBreadcrumbLd, WEBSITE_ID } from "@/lib/metadata";
-import { buildProjectLd, projectCover, projectPath } from "@/lib/projects";
+import { buildProjectLd, groupStack, projectCover, projectPath } from "@/lib/projects";
 import BlogCard from "@/components/blog/blog-card";
 import ProjectMedia from "@/components/projects/project-media";
+import ProjectStack from "@/components/projects/project-stack";
 import { GitHubAltIcon, GitHubIcon, LinkedInIcon, XIcon } from "@/components/ui/icons";
 import { formatDate } from "@/utils/date";
 import { outboundLink } from "@/utils/outbound-link";
@@ -87,6 +88,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
 
 	const t = await getTranslations({ locale, namespace: "projects" });
 	const th = await getTranslations({ locale, namespace: "header" });
+	const ts = await getTranslations({ locale, namespace: "stack" });
 	const name = t(`${project.key}.name` as never);
 	const summary = t(`${project.key}.summary` as never);
 	const role = t.has(`${project.key}.role` as never) ? t(`${project.key}.role` as never) : undefined;
@@ -95,6 +97,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
 	// A draft or missing article is skipped
 	const articles = (project.articles ?? []).flatMap((article) => getBlogPost(locale, article) ?? []);
 	const cover = projectCover(project);
+	const stackGroups = groupStack(project).map(({ category, techs }) => ({
+		category,
+		techs: techs.map((tech) => ({ name: tech.name, desc: tech.key && ts.has(`desc.${tech.key}` as never) ? ts(`desc.${tech.key}` as never) : undefined })),
+	}));
 
 	const position = PROJECTS_BY_DATE.findIndex((p) => p.key === project.key);
 	const previous = PROJECTS_BY_DATE[position - 1];
@@ -251,13 +257,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
 			{project.stack.length > 0 && (
 				<section className="mt-10">
 					<h2 className="font-semibold tracking-wide text-text-primary">{t("page.stack")}</h2>
-					<ul className="mt-4 flex flex-wrap gap-1.5 rounded-lg border border-terminal-border bg-terminal-bg p-3">
-						{project.stack.map((tech) => (
-							<li key={tech} className="rounded-full bg-terminal-header px-2.5 py-0.5 font-mono text-[11px] text-terminal-text-muted">
-								{tech}
-							</li>
-						))}
-					</ul>
+					<div className="mt-4">
+						<ProjectStack path={`~/projects/${project.key}`} groups={stackGroups} />
+					</div>
 				</section>
 			)}
 

@@ -83,3 +83,18 @@ export const STACK_CATEGORIES: Record<string, Tech[]> = {
 		{ name: "VS Code", key: "vscode" },
 	],
 };
+
+// Techs used in projects but not listed in the stack section, with the category they get in a project's terminal
+export const PROJECT_TECHS: Record<string, Tech & { category: string }> = {
+	Tiptap: { name: "Tiptap", key: "tiptap", category: "frontend" },
+	"shadcn/ui": { name: "shadcn/ui", key: "shadcnui", category: "frontend" },
+	Twig: { name: "Twig", key: "twig", category: "frontend" },
+	Stimulus: { name: "Stimulus", key: "stimulus", category: "frontend" },
+	Bootstrap: { name: "Bootstrap", key: "bootstrap", category: "frontend" },
+	Gotenberg: { name: "Gotenberg", key: "gotenberg", category: "backend" },
+	Satori: { name: "Satori", key: "satori", category: "backend" },
+	resvg: { name: "resvg", key: "resvg", category: "backend" },
+	Selenium: { name: "Selenium", key: "selenium", category: "backend" },
+	BeautifulSoup: { name: "BeautifulSoup", key: "beautifulsoup", category: "backend" },
+	Supabase: { name: "Supabase", key: "supabase", category: "database" },
+};

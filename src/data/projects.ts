@@ -9,7 +9,7 @@ export const HIGHLIGHTED_PROJECTS: Project[] = [
 		status: "live",
 		featured: true,
 		date: "2026-12-08",
-		stack: ["Next.js", "TypeScript", "AdonisJS", "PostgreSQL", "Docker", "Gotenberg", "TipTap"],
+		stack: ["Next.js", "TypeScript", "AdonisJS", "PostgreSQL", "Docker", "Gotenberg", "Tiptap"],
 		live: "https://comptaopen.com",
 		articles: ["comptaopen-launch", "how-comptaopen-is-built"],
 		cover: "cover-live.webp",
@@ -32,7 +32,7 @@ export const HIGHLIGHTED_PROJECTS: Project[] = [
 		featured: true,
 		date: "2026-01-26",
 		live: "https://bailto.com",
-		stack: ["Next.js", "Supabase", "TypeScript", "TipTap", "Shadcn/ui"],
+		stack: ["Next.js", "Supabase", "TypeScript", "Tiptap", "shadcn/ui"],
 		cover: "cover.webp",
 		owner: { name: "Marius DJENONTIN", url: "https://github.com/mariusdjen", social: "github" }
 	},
@@ -55,7 +55,7 @@ export const PROJECTS: Project[] = [
 		featured: false,
 		date: "2024-10-27",
 		live: "https://lemarchedelacom.fr",
-		stack: ["WordPress"],
+		stack: ["WordPress", "Symfony"],
 		cover: "cover.webp",
 	},
 	{

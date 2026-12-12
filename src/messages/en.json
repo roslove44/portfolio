@@ -87,7 +87,18 @@
       "githubactions": "CI/CD automation",
       "vercel": "Deployment platform",
       "figma": "UI/UX design",
-      "vscode": "Code editor"
+      "vscode": "Code editor",
+      "tiptap": "Rich text editor framework",
+      "shadcnui": "Accessible React components",
+      "twig": "PHP templating engine",
+      "stimulus": "Lightweight JavaScript framework",
+      "bootstrap": "CSS framework",
+      "gotenberg": "Document to PDF API",
+      "satori": "JSX to SVG rendering",
+      "resvg": "SVG to PNG rendering",
+      "selenium": "Browser automation",
+      "beautifulsoup": "HTML parsing",
+      "supabase": "Postgres, auth and storage"
     }
   },
   "activity": {
