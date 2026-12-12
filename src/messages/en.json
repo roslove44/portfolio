@@ -6,6 +6,9 @@
     "projectsDescription": "Full stack projects by Rostand MIGAN ; SaaS, fintech tools, web applications and open source contributions."
   },
   "header": {
+    "projects": "Projects",
+    "blog": "Blog",
+    "nav": "Main navigation",
     "home": "Home",
     "resume": "Resume",
     "contact": "Contact"

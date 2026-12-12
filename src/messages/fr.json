@@ -6,6 +6,9 @@
     "projectsDescription": "Projets full stack de Rostand MIGAN ; SaaS, outils fintech, applications web et contributions open source."
   },
   "header": {
+    "projects": "Projets",
+    "blog": "Blog",
+    "nav": "Navigation principale",
     "home": "Accueil",
     "resume": "CV",
     "contact": "Contact"
