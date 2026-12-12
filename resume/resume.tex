@@ -17,6 +17,7 @@
 	pdfauthor={Rostand Migan},
 }
 \usepackage{fancyhdr}
+\usepackage[T1]{fontenc}
 \usepackage[english]{babel}
 \usepackage{tabularx}
 \input{glyphtounicode}
@@ -94,7 +95,7 @@
 \begin{document}
 
 \begin{flushright}
-    \small Last Updated on March 15th, 2026
+    \small Last Updated on December 12th, 2026
 \end{flushright}
 
 \begin{center}
@@ -111,35 +112,29 @@
 \resumeSubHeadingListStart
 
     \resumeSubheading
+        {Full-Stack Developer \& Founder}{Jun. 2024 -- Present}
+        {ComptaOpen $|$ \href{https://comptaopen.com}{\underline{comptaopen.com}}}{Cotonou, Benin}
+    \resumeItemListStart
+        \resumeItem{Accounting, tax and legal resource platform for Benin, designed, built and run alone; live since Dec. 2026}
+        \resumeItem{\textbf{Frontend}: Next.js 16 (App Router, RSC), React 19, TypeScript, Tailwind CSS 4, Tiptap 3, Zod, Vitest}
+        \resumeItem{\textbf{Backend}: AdonisJS 7 REST API, PostgreSQL, Redis, OAuth, rate limiting, FedaPay payments, Japa tests}
+        \resumeItem{\textbf{Infra}: Docker Compose on a Hetzner VPS, Caddy, Cloudflare (WAF, R2), GitHub Actions CI/CD, GHCR}
+        \resumeItem{Publicodes payroll engine citing the law for every rule, client-side search (MiniSearch), PDFs with Gotenberg}
+    \resumeItemListEnd
+
+    \resumeSubheading
         {Full-Stack Developer (Freelance)}{May 2022 -- Present}
         {DOMMSOFT}{Benin}
     \resumeItemListStart
-        \resumeItem{Developing full-stack web applications, APIs, and custom WordPress solutions focused on performance, maintainability, and user experience}
-        \resumeItem{Tech stack: PHP, Symfony, React, WordPress, Next.js, Node.js}
-    \resumeItemListEnd
-
-    % \resumeSubheading
-    %     {Full-Stack Developer \& Founder}{Jun. 2024 -- Present}
-    %     {ComptaOpen}{Cotonou, Benin}
-    % \resumeItemListStart
-    %     \resumeItem{Building an open-source platform democratizing accounting, tax, and business management information in Benin}
-    %     \resumeItem{Architected a modular system with documents/resources, tools, articles, and a freemium model}
-    %     \resumeItem{Long-term vision: ComptaOpenLabs --- a collaborative browser-based ERP tailored to Beninese tax regulations and the WAEMU system}
-    % \resumeItemListEnd
-
-    \resumeSubheading
-        {Web Developer}{Aug. 2025 -- Nov. 2025}
-        {PAYIX}{Benin}
-    \resumeItemListStart
-        \resumeItem{Led a complete redesign of a payment and financial services platform, improving UX flows and transaction interfaces}
-        \resumeItem{Integrated secure transactional features and optimized user journeys for payment processing}
+        \resumeItem{Developing full-stack web applications, APIs, and custom WordPress solutions focused on performance and UX}
+        \resumeItem{Tech stack: PHP, Symfony, React, WordPress, Next.js, Node.js, Express.js}
     \resumeItemListEnd
 
     \resumeSubheading
         {Web Developer}{Oct. 2022 -- Jun. 2024}
         {Le March\'{e} de La Com'}{France (Remote)}
     \resumeItemListStart
-        \resumeItem{Lead web developer responsible for designing and developing websites and web applications for internal and client-facing projects}
+        \resumeItem{Lead web developer, designing and building websites and web apps for internal and client-facing projects}
         \resumeItem{Delivered multiple production sites using WordPress, PHP, and Symfony}
     \resumeItemListEnd
 
@@ -150,17 +145,9 @@
 \resumeSubHeadingListStart
 
     \resumeProjectHeading
-        {\textbf{ComptaOpen} $|$ \emph{Next.js, TypeScript, AdonisJS, PostgreSQL, Docker, Gotenberg, TipTap}}{Jun. 2024}
+        {\textbf{Bailto} $|$ \href{https://bailto.com}{\underline{bailto.com}} $|$ \emph{Next.js, TypeScript, Supabase, TipTap, Shadcn/ui}}{Jan. 2026}
     \resumeItemListStart
-        \resumeItem{Open-source platform providing accounting resources, tools, and articles for the Beninese market}
-        \resumeItem{Built a document generation pipeline with Gotenberg and a rich text editor with TipTap}
-        \resumeItem{Designed a freemium model with plans for an ERP module targeting accounting firms}
-    \resumeItemListEnd
-
-    \resumeProjectHeading
-        {\textbf{Bailto} $|$ \emph{Next.js, TypeScript, Supabase, TipTap, Shadcn/ui}}{Jan. 2026}
-    \resumeItemListStart
-        \resumeItem{Rental management platform built for a client, handling properties, tenants, and lease tracking}
+        \resumeItem{Rental platform for a client: built the admin area (dashboard, users, subscriptions) and several user features}
         \resumeItem{Real-time data with Supabase, rich text editing with TipTap, and polished UI with Shadcn/ui}
     \resumeItemListEnd
 
@@ -179,7 +166,7 @@
     \small{\item{
         \textbf{Languages}{: JavaScript, TypeScript, PHP, Python, Go} \\
         \textbf{Frontend}{: React, Next.js, Tailwind CSS, Motion, Shadcn/ui} \\
-        \textbf{Backend}{: Symfony, Laravel, AdonisJS, Node.js, API Platform, Docker, Linux/VPS} \\
+        \textbf{Backend}{: Symfony, Laravel, AdonisJS, Node.js, Express.js, API Platform, Docker, Linux/VPS} \\
         \textbf{Databases}{: PostgreSQL, MySQL, SQLite, Redis, MongoDB} \\
         \textbf{CMS}{: WordPress, Payload CMS, Directus} \\
         \textbf{Testing}{: Jest, Vitest, Playwright, Cypress} \\
@@ -191,11 +178,11 @@
 \section{Education}
 \resumeSubHeadingListStart
     \resumeSubheading
+        {Self-taught}{}
+        {Web Development}{}
+    \resumeSubheading
         {ENEAM -- Universit\'{e} d'Abomey-Calavi (UAC)}{2018 -- 2021}
         {Bachelor's in Financial Management \& Accounting}{Benin}
-    \resumeSubheading
-        {Self-taught}{Since Mar. 2022}
-        {Web Development}{Online}
 \resumeSubHeadingListEnd
 
 %-----------CERTIFICATIONS-----------
