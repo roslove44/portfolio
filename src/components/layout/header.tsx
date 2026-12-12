@@ -15,7 +15,9 @@ export default function Header() {
 			<Link href="/" className="text-sm font-medium text-text-primary transition-opacity hover:opacity-70">
 				rostand.dev
 			</Link>
-			{/* Below sm the nav takes its own row under the logo and the controls */}
+			{/* Sets the logo apart from the nav, whose active link has the same color. Below sm the nav takes
+			its own row under the logo and the controls, so it needs no separator. */}
+			<span aria-hidden="true" className="-mx-1.5 mb-[3px] hidden h-3.5 w-px bg-border sm:block" />
 			<HeaderNav className="order-last w-full sm:order-none sm:w-auto" />
 			<div className="ml-auto flex shrink-0 items-center gap-2">
 				<LangSwitch />
