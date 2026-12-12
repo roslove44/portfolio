@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import { PROJECTS, PROJECT_TYPES, type Project, type ProjectType } from "@/data/projects";
-import ProjectCard from "@/components/projects/project-card";
+import ProjectTile from "@/components/projects/project-tile";
 import ProjectModal, { type CardRect } from "@/components/projects/project-modal";
-import { Fragment } from "react/jsx-runtime";
+import { formatDate } from "@/utils/date";
 
 type Filter = "all" | ProjectType;
 const FILTERS: Filter[] = ["all", ...PROJECT_TYPES];
@@ -17,9 +17,11 @@ function getFilteredProjects(filter: Filter): Project[] {
 
 export default function ProjectsList() {
 	const t = useTranslations("projects");
+	const locale = useLocale();
 	const [filter, setFilter] = useState<Filter>("all");
 	const [selected, setSelected] = useState<{ project: Project; rect: CardRect | null } | null>(null);
 	const projects = getFilteredProjects(filter);
+	const openProject = (project: Project, rect: CardRect) => setSelected({ project, rect });
 
 	return (
 		<>
@@ -70,23 +72,23 @@ export default function ProjectsList() {
 			{projects.length === 0 ? (
 				<p className="text-sm text-text-secondary text-center">{t("empty")}</p>
 			) : (
-				<div className="grid grid-cols-1">
-					{projects.map((project, i) => (
-						<Fragment key={project.key}>
-							<ProjectCard
-								project={project}
-								t={t}
-								showStack
-								showDate
-								onClick={(e) => {
-									const r = e.currentTarget.getBoundingClientRect();
-									setSelected({ project, rect: { top: r.top, left: r.left, width: r.width, height: r.height } });
-								}}
-							/>
-							{i < projects.length - 1 && <hr className="text-border my-4" />}
-						</Fragment>
+				<ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+					{projects.map((project) => (
+						<ProjectTile
+							key={project.key}
+							project={project}
+							t={t}
+							onSelect={openProject}
+							label={
+								<time className="shrink-0 font-mono text-[11px] text-text-secondary" dateTime={project.date}>
+									{formatDate(project.date, locale, { month: "short", year: "numeric" })}
+								</time>
+							}
+							sizes="(min-width: 640px) 352px, 100vw"
+							placement="project-card"
+						/>
 					))}
-				</div>
+				</ul>
 			)}
 
 			<ProjectModal
