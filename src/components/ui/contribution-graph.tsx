@@ -80,7 +80,9 @@ export default function ContributionGraph({ weeks, totalContributions }: Props) 
 					{/* Week columns */}
 					{weeks.map((week, wi) => (
 						<div key={wi} className="flex w-2.5 shrink-0 flex-col gap-0.75" aria-hidden="true">
-							<span className="h-3.25 text-[10px] leading-3.25 text-text-secondary">
+							<span
+								className={`h-3.25 whitespace-nowrap text-[10px] leading-3.25 text-text-secondary ${wi === weeks.length - 1 ? "flex justify-end" : ""}`}
+							>
 								{getMonthLabel(week, weeks[wi - 1], t)}
 							</span>
 							{week.contributionDays.map((day, di) => (
