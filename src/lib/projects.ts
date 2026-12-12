@@ -45,28 +45,35 @@ export function groupStack(project: Project): { category?: string; techs: Tech[]
 	return [{ techs: sorted.flatMap((group) => group.techs) }];
 }
 
-const TYPE_TO_SCHEMA: Record<string, string> = {
-	saas: "SoftwareApplication",
-	app: "SoftwareApplication",
-	tool: "SoftwareApplication",
-	website: "WebSite",
-};
+const LANGUAGES = ["TypeScript", "JavaScript", "Python", "PHP", "Go"];
+
+/**
+ * schema.org type of a project. A project page presents the work, it does not sell the product:
+ * SoftwareApplication would also make Google expect a price and ratings, and flag every page without them.
+ * Open source tools are source code, client sites are websites, the rest is a creative work.
+ */
+function schemaType(project: Project): string {
+	if (project.type === "tool" && project.github) return "SoftwareSourceCode";
+	if (project.type === "website") return "WebSite";
+	return "CreativeWork";
+}
 
 /** schema.org entity of a project, shared by the list of the projects page and the project page */
 export function buildProjectLd(project: Project, locale: string, name: string, description: string) {
-	const schemaType = TYPE_TO_SCHEMA[project.type] ?? "CreativeWork";
+	const type = schemaType(project);
 	const itemUrl = project.live ?? project.github;
+	const language = project.stack.find((tech) => LANGUAGES.includes(tech));
 
 	return {
-		"@type": schemaType,
+		"@type": type,
 		"@id": `${localeUrl(locale, projectPath(project.key))}#project`,
 		name,
 		description,
 		...(itemUrl && { url: itemUrl }),
 		...(project.date && { dateCreated: project.date }),
-		...(schemaType === "SoftwareApplication" && {
-			applicationCategory: "BusinessApplication",
-			operatingSystem: "Web",
+		...(type === "SoftwareSourceCode" && {
+			codeRepository: project.github,
+			...(language && { programmingLanguage: language }),
 		}),
 		author: { "@id": PERSON_ID },
 	};
