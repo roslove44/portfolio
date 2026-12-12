@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { PROJECTS, HIGHLIGHTED_PROJECTS } from "@/data/projects";
+import { PROJECTS, HIGHLIGHTED_PROJECTS, getProject } from "@/data/projects";
+import { projectPath } from "@/lib/projects";
 import { SITE_URL, SOCIAL_LINKS, STACK_CATEGORIES, getResume } from "@/data/constants";
 import { getBlogPost, getBlogPosts } from "@/lib/blog";
 import { getReadingTime } from "@/utils/reading-time";
@@ -33,6 +34,7 @@ async function renderProject(
 	lines.push("");
 
 	const meta: string[] = [];
+	meta.push(`**Page:** ${localeUrl(locale, projectPath(project.key))}`);
 	if (role) meta.push(`**Role:** ${role}`);
 	if (typeLabel) meta.push(`**Type:** ${typeLabel}`);
 	if (project.date) meta.push(`**Date:** ${formatDate(project.date, locale)}`);
@@ -183,6 +185,24 @@ export async function buildProjectsMarkdown(locale: string): Promise<string> {
 
 	lines.push(`_${t("websiteDisclaimer")}_`);
 	lines.push("");
+
+	return lines.join("\n");
+}
+
+export async function buildProjectMarkdown(locale: string, key: string): Promise<string | null> {
+	const project = getProject(key);
+	if (!project) return null;
+
+	const t = await getTranslations({ locale, namespace: "projects" });
+	const lines: string[] = [(await renderProject(project, t, locale)).replace(/^### /, "# ")];
+
+	const articles = (project.articles ?? []).flatMap((slug) => getBlogPost(locale, slug) ?? []);
+	if (articles.length) {
+		lines.push(`## ${t("page.articles")}`);
+		lines.push("");
+		for (const post of articles) lines.push(`- [${post.title}](${localeUrl(locale, `/blog/${post.slug}`)}): ${post.description}`);
+		lines.push("");
+	}
 
 	return lines.join("\n");
 }

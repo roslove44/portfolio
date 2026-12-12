@@ -87,6 +87,25 @@ export function GET() {
 					responses: markdownResponse,
 				},
 			},
+			"/api/md/{locale}/projects/{slug}": {
+				get: {
+					summary: "Single project as markdown, with its related articles",
+					operationId: "getProject",
+					parameters: [
+						localeParam,
+						{
+							name: "slug",
+							in: "path" as const,
+							required: true,
+							schema: { type: "string" as const },
+						},
+					],
+					responses: {
+						...markdownResponse,
+						"404": { description: "Project not found" },
+					},
+				},
+			},
 			"/api/health": {
 				get: {
 					summary: "Health check",

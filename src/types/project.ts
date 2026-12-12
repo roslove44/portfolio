@@ -13,7 +13,7 @@ export type Project = {
 	stack: string[];
 	github?: string;
 	live?: string;
-	blog?: string; // slug of the related article in content/blog/<locale>/
+	articles?: string[]; // slugs of the related articles in content/blog/<locale>/, shown on the project page
 	video?: string;
 	images?: string[];
 	cover?: string;

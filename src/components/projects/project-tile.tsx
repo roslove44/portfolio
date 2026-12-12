@@ -3,14 +3,14 @@ import Image from "next/image";
 import clsx from "clsx";
 import { ExternalLinkIcon } from "lucide-react";
 import { GitHubAltIcon } from "@/components/ui/icons";
+import { Link } from "@/i18n/navigation";
 import type { Project } from "@/data/projects";
-import type { CardRect } from "@/components/projects/project-modal";
+import { projectPath } from "@/lib/projects";
 import { outboundLink } from "@/utils/outbound-link";
 
 interface Props {
 	project: Project;
 	t: (key: string) => string;
-	onSelect: (project: Project, rect: CardRect) => void;
 	/** Small text right of the name: the rail numbers its cards, the grid dates them */
 	label: ReactNode;
 	/** next/image sizes of the cover, which depend on the layout */
@@ -20,18 +20,14 @@ interface Props {
 	className?: string;
 }
 
-// Framed project card, shared by the home rail and the projects grid. The card itself opens the
-// project modal. The status badge and the GitHub and live links sit on top of it, outside the
-// button, because a link cannot be nested inside a button.
-export default function ProjectTile({ project, t, onSelect, label, sizes, placement, className }: Props) {
+// Framed project card, shared by the home rail and the projects grid. The card links to the
+// project page. The status badge and the GitHub and live links sit on top of it, outside the
+// card link, because a link cannot be nested inside another link.
+export default function ProjectTile({ project, t, label, sizes, placement, className }: Props) {
 	return (
 		<li className={clsx("group relative", className)}>
-			<button
-				type="button"
-				onClick={(e) => {
-					const r = e.currentTarget.getBoundingClientRect();
-					onSelect(project, { top: r.top, left: r.left, width: r.width, height: r.height });
-				}}
+			<Link
+				href={projectPath(project.key)}
 				className="flex h-full w-full flex-col rounded-xl border border-border bg-surface p-2 text-left transition-colors duration-200 hover:border-text-secondary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 			>
 				<div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-background">
@@ -57,7 +53,7 @@ export default function ProjectTile({ project, t, onSelect, label, sizes, placem
 						</p>
 					)}
 				</div>
-			</button>
+			</Link>
 
 			{project.status && project.status !== "completed" && (
 				<span className="pointer-events-none absolute left-4 top-4 flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-2 py-0.5 text-[11px] font-medium text-text-primary backdrop-blur-md">

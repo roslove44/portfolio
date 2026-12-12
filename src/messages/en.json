@@ -146,9 +146,19 @@
       "role": "Role",
       "type": "Type",
       "owner": "Owner",
-      "video": "Overview"
+      "video": "Overview",
+      "date": "Date"
     },
-    "readArticle": "Read the article",
+    "page": {
+      "highlights": "Highlights",
+      "stack": "Stack",
+      "articles": "Related articles",
+      "gallery": "Screenshots",
+      "zoom": "View the image in full screen",
+      "nav": "More projects",
+      "previous": "Previous project",
+      "next": "Next project"
+    },
     "brand-artisan": {
       "name": "BrandArtisan",
       "role": "Creator & Maintainer",

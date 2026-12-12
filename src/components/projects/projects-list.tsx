@@ -2,26 +2,22 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { motion } from "motion/react";
-import { PROJECTS, PROJECT_TYPES, type Project, type ProjectType } from "@/data/projects";
+import { PROJECTS_BY_DATE, PROJECT_TYPES, type Project, type ProjectType } from "@/data/projects";
 import ProjectTile from "@/components/projects/project-tile";
-import ProjectModal, { type CardRect } from "@/components/projects/project-modal";
 import { formatDate } from "@/utils/date";
 
 type Filter = "all" | ProjectType;
 const FILTERS: Filter[] = ["all", ...PROJECT_TYPES];
 
 function getFilteredProjects(filter: Filter): Project[] {
-	const projects = filter === "all" ? PROJECTS : PROJECTS.filter((p) => p.type === filter);
-	return [...projects].sort((a, b) => b.date.localeCompare(a.date));
+	return filter === "all" ? PROJECTS_BY_DATE : PROJECTS_BY_DATE.filter((p) => p.type === filter);
 }
 
 export default function ProjectsList() {
 	const t = useTranslations("projects");
 	const locale = useLocale();
 	const [filter, setFilter] = useState<Filter>("all");
-	const [selected, setSelected] = useState<{ project: Project; rect: CardRect | null } | null>(null);
 	const projects = getFilteredProjects(filter);
-	const openProject = (project: Project, rect: CardRect) => setSelected({ project, rect });
 
 	return (
 		<>
@@ -78,7 +74,6 @@ export default function ProjectsList() {
 							key={project.key}
 							project={project}
 							t={t}
-							onSelect={openProject}
 							label={
 								<time className="shrink-0 font-mono text-[11px] text-text-secondary" dateTime={project.date}>
 									{formatDate(project.date, locale, { month: "short", year: "numeric" })}
@@ -90,12 +85,6 @@ export default function ProjectsList() {
 					))}
 				</ul>
 			)}
-
-			<ProjectModal
-				project={selected?.project ?? null}
-				cardRect={selected?.rect ?? null}
-				onClose={() => setSelected(null)}
-			/>
 		</>
 	);
 }

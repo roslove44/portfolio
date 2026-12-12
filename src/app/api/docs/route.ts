@@ -21,10 +21,11 @@ Your tooling keeps the same URL a human would visit. Browsers without the header
 
 Call the markdown route explicitly:
 
-- \`GET ${SITE_URL}/api/md/{locale}\` — home page
-- \`GET ${SITE_URL}/api/md/{locale}/blog\` — blog post list
-- \`GET ${SITE_URL}/api/md/{locale}/blog/{slug}\` — one blog post
-- \`GET ${SITE_URL}/api/md/{locale}/projects\` — projects list
+- \`GET ${SITE_URL}/api/md/{locale}\`: home page
+- \`GET ${SITE_URL}/api/md/{locale}/blog\`: blog post list
+- \`GET ${SITE_URL}/api/md/{locale}/blog/{slug}\`: one blog post
+- \`GET ${SITE_URL}/api/md/{locale}/projects\`: projects list
+- \`GET ${SITE_URL}/api/md/{locale}/projects/{slug}\`: one project, with its related articles
 
 \`{locale}\` must be \`en\` or \`fr\`.
 

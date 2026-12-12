@@ -11,7 +11,7 @@ export const HIGHLIGHTED_PROJECTS: Project[] = [
 		date: "2026-12-08",
 		stack: ["Next.js", "TypeScript", "AdonisJS", "PostgreSQL", "Docker", "Gotenberg", "TipTap"],
 		live: "https://comptaopen.com",
-		blog: "comptaopen-launch",
+		articles: ["comptaopen-launch", "how-comptaopen-is-built"],
 		cover: "cover-live.webp",
 		video: "", // test video done, will replace with a proper demo once I have one
 	},
@@ -23,7 +23,7 @@ export const HIGHLIGHTED_PROJECTS: Project[] = [
 		stack: ["TypeScript", "React", "Satori", "resvg", "Node.js"],
 		github: "https://github.com/roslove44/brand-artisan",
 		live: "https://www.npmjs.com/package/brand-artisan",
-		blog: "brand-artisan-jsx-to-image",
+		articles: ["brand-artisan-jsx-to-image"],
 		cover: "cover.png",
 	},
 	{
@@ -77,3 +77,10 @@ export const PROJECTS: Project[] = [
 		cover: "cover.webp",
 	},
 ];
+
+// Newest first: the order of the projects page and of the previous and next links on a project page
+export const PROJECTS_BY_DATE: Project[] = [...PROJECTS].sort((a, b) => b.date.localeCompare(a.date));
+
+export function getProject(key: string): Project | undefined {
+	return PROJECTS.find((project) => project.key === key);
+}

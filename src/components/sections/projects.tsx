@@ -2,9 +2,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
-import { HIGHLIGHTED_PROJECTS, type Project } from "@/data/projects";
+import { HIGHLIGHTED_PROJECTS } from "@/data/projects";
 import ProjectRail from "@/components/projects/project-rail";
-import ProjectModal, { type CardRect } from "@/components/projects/project-modal";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
 
@@ -19,7 +18,6 @@ function getProjectsByTab(tab: Tab) {
 export default function Projects() {
 	const t = useTranslations("projects");
 	const [tab, setTab] = useState<Tab>("featured");
-	const [selected, setSelected] = useState<{ project: Project; rect: CardRect | null } | null>(null);
 	const projects = getProjectsByTab(tab);
 
 	return (
@@ -59,7 +57,7 @@ export default function Projects() {
 				</div>
 			</div>
 
-			<ProjectRail key={tab} projects={projects} t={t} onSelect={(project, rect) => setSelected({ project, rect })} />
+			<ProjectRail key={tab} projects={projects} t={t} />
 
 			<div className="mt-3 flex items-center gap-2 justify-end text-[13px]">
 				<Link
@@ -70,11 +68,6 @@ export default function Projects() {
 					<ArrowRight size={16} className="ms-1 inline-block text-secondary" />
 				</Link>
 			</div>
-			<ProjectModal
-				project={selected?.project ?? null}
-				cardRect={selected?.rect ?? null}
-				onClose={() => setSelected(null)}
-			/>
 		</section>
 	);
 }

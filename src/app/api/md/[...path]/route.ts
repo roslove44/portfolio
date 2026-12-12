@@ -5,6 +5,7 @@ import {
 	buildBlogListMarkdown,
 	buildBlogPostMarkdown,
 	buildProjectsMarkdown,
+	buildProjectMarkdown,
 	estimateTokens,
 } from "@/lib/markdown";
 
@@ -50,8 +51,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ path: s
 		}
 	}
 
-	if (section === "projects" && tail.length === 0) {
-		return markdownResponse(await buildProjectsMarkdown(locale));
+	if (section === "projects") {
+		if (tail.length === 0) return markdownResponse(await buildProjectsMarkdown(locale));
+		if (tail.length === 1) {
+			const body = await buildProjectMarkdown(locale, tail[0]);
+			return body ? markdownResponse(body) : notFoundMarkdown();
+		}
 	}
 
 	return notFoundMarkdown();

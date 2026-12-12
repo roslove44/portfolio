@@ -2,13 +2,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Project } from "@/data/projects";
-import type { CardRect } from "@/components/projects/project-modal";
 import ProjectTile from "@/components/projects/project-tile";
 
 interface Props {
 	projects: Project[];
 	t: (key: string) => string;
-	onSelect: (project: Project, rect: CardRect) => void;
 }
 
 // Gap between cards, kept in sync with the rail's gap-4
@@ -18,7 +16,7 @@ const GAP = 16;
 // its first card stays aligned on the page column, then snaps card by card. The wrapper is
 // a size container, so 50cqw is half the column: the same offset works for the margin, the
 // padding and the scroll padding, whose percentages would each resolve against a different box.
-export default function ProjectRail({ projects, t, onSelect }: Props) {
+export default function ProjectRail({ projects, t }: Props) {
 	const railRef = useRef<HTMLUListElement>(null);
 	const [scroll, setScroll] = useState({ atStart: true, atEnd: false, thumb: 1, offset: 0 });
 
@@ -64,7 +62,6 @@ export default function ProjectRail({ projects, t, onSelect }: Props) {
 						key={project.key}
 						project={project}
 						t={t}
-						onSelect={onSelect}
 						label={
 							<span className="font-mono text-[11px] text-text-secondary" aria-hidden="true">
 								{String(i + 1).padStart(2, "0")}

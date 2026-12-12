@@ -3,43 +3,21 @@ import type { Metadata, ResolvingMetadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import ProjectsList from "@/components/projects/projects-list";
-import { PROJECTS } from "@/data/projects";
+import { PROJECTS_BY_DATE } from "@/data/projects";
 import { buildMetadataAlternates, localeUrl, buildBreadcrumbLd, PERSON_ID, WEBSITE_ID } from "@/lib/metadata";
-
-const TYPE_TO_SCHEMA: Record<string, string> = {
-	saas: "SoftwareApplication",
-	app: "SoftwareApplication",
-	tool: "SoftwareApplication",
-	website: "WebSite",
-};
+import { buildProjectLd, projectPath } from "@/lib/projects";
 
 async function buildCollectionLd(locale: string) {
 	const t = await getTranslations({ locale, namespace: "projects" });
 	const url = localeUrl(locale, "/projects");
 
-	const items = PROJECTS.map((project, index) => {
-		const name = t(`${project.key}.name` as never);
-		const description = t(`${project.key}.summary` as never);
-		const itemUrl = project.live ?? project.github;
-		const schemaType = TYPE_TO_SCHEMA[project.type] ?? "CreativeWork";
-
-		return {
-			"@type": "ListItem",
-			position: index + 1,
-			item: {
-				"@type": schemaType,
-				name,
-				description,
-				...(itemUrl && { url: itemUrl }),
-				...(project.date && { dateCreated: project.date }),
-				...(schemaType === "SoftwareApplication" && {
-					applicationCategory: "BusinessApplication",
-					operatingSystem: "Web",
-				}),
-				author: { "@id": PERSON_ID },
-			},
-		};
-	});
+	// Same order as the page, each item pointing to its project page
+	const items = PROJECTS_BY_DATE.map((project, index) => ({
+		"@type": "ListItem",
+		position: index + 1,
+		url: localeUrl(locale, projectPath(project.key)),
+		item: buildProjectLd(project, locale, t(`${project.key}.name` as never), t(`${project.key}.summary` as never)),
+	}));
 
 	return {
 		"@context": "https://schema.org",
