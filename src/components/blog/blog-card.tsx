@@ -1,11 +1,15 @@
+import { useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { BlogPost } from "@/lib/blog";
+import { formatDate } from "@/utils/date";
 
 interface Props {
 	post: BlogPost;
 }
 
 export default function BlogCard({ post }: Props) {
+	const locale = useLocale();
+
 	return (
 		<Link
 			href={`/blog/${post.slug}`}
@@ -16,7 +20,7 @@ export default function BlogCard({ post }: Props) {
 					{post.title}
 				</h3>
 				<time className="shrink-0 text-xs text-text-secondary" dateTime={post.date}>
-					{new Date(post.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+					{formatDate(post.date, locale, { month: "short", day: "numeric" })}
 				</time>
 			</div>
 			<p className="mt-0.5 text-[13px] text-text-secondary line-clamp-2">

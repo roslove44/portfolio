@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 import { getBlogPost, getBlogPosts } from "@/lib/blog";
 import { GENERATED_COVER_SIZE } from "@/lib/blog-cover";
 import { routing } from "@/i18n/routing";
+import { formatDate, LONG_DATE } from "@/utils/date";
 
 /**
  * The avatar has to be inlined: satori only decodes PNG, APNG, JPEG, GIF and SVG,
@@ -43,11 +44,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ loca
 		return new Response("Not found", { status: 404 });
 	}
 
-	const published = new Date(post.date).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-US", {
-		year: "numeric",
-		month: "long",
-		day: "numeric",
-	});
+	const published = formatDate(post.date, locale, LONG_DATE);
 
 	return new ImageResponse(
 		(

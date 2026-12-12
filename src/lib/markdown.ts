@@ -3,6 +3,7 @@ import { PROJECTS, HIGHLIGHTED_PROJECTS } from "@/data/projects";
 import { SITE_URL, SOCIAL_LINKS, STACK_CATEGORIES, getResume } from "@/data/constants";
 import { getBlogPost, getBlogPosts } from "@/lib/blog";
 import { getReadingTime } from "@/utils/reading-time";
+import { formatDate as formatLocaleDate, LONG_DATE } from "@/utils/date";
 import { localeUrl } from "@/lib/metadata";
 
 export function estimateTokens(content: string): number {
@@ -11,9 +12,7 @@ export function estimateTokens(content: string): number {
 
 function formatDate(date: string, locale: string): string {
 	if (!date) return "";
-	return new Date(date).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-US", {
-		year: "numeric", month: "long", day: "numeric",
-	});
+	return formatLocaleDate(date, locale, LONG_DATE);
 }
 
 async function renderProject(

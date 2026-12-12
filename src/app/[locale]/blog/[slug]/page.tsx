@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { getBlogPost, getAllSlugs } from "@/lib/blog";
 import { resolveCover } from "@/lib/blog-cover";
 import { getReadingTime, getWordCount } from "@/utils/reading-time";
+import { formatDate, LONG_DATE } from "@/utils/date";
 import { mdxComponents } from "@/components/blog/mdx-components";
 import ReadingProgress from "@/components/blog/reading-progress";
 import BlogCover from "@/components/blog/blog-cover";
@@ -156,14 +157,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
 				</h1>
 				<div className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-sm text-text-secondary">
 					<time dateTime={post.date}>
-						{new Date(post.date).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-US", { year: "numeric", month: "long", day: "numeric" })}
+						{formatDate(post.date, locale, LONG_DATE)}
 					</time>
 					{post.updatedAt && (
 						<>
 							<span className="text-text-secondary/80">·</span>
 							<span className="italic">
 								{locale === "fr" ? "maj." : "updated"}{" "}
-								{new Date(post.updatedAt).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-US", { year: "numeric", month: "long", day: "numeric" })}
+								{formatDate(post.updatedAt, locale, LONG_DATE)}
 							</span>
 						</>
 					)}

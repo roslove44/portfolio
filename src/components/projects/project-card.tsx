@@ -1,7 +1,9 @@
+import { useLocale } from "next-intl";
 import { ExternalLinkIcon } from "lucide-react";
 import { GitHubAltIcon } from "@/components/ui/icons";
 import type { Project } from "@/data/projects";
 import { outboundLink } from "@/utils/outbound-link";
+import { formatDate } from "@/utils/date";
 
 interface Props {
 	project: Project;
@@ -12,6 +14,8 @@ interface Props {
 }
 
 export default function ProjectCard({ project, t, onClick, showStack = false, showDate = false }: Props) {
+	const locale = useLocale();
+
 	return (
 		<button
 			type="button"
@@ -53,7 +57,7 @@ export default function ProjectCard({ project, t, onClick, showStack = false, sh
 						<span className="shrink-0 text-xs text-accent">{t(`status.${project.status}`)}</span>
 					) : (
 						<time className="shrink-0 text-xs text-text-secondary" dateTime={project.date}>
-							{new Date(project.date).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+							{formatDate(project.date, locale, { month: "short", year: "numeric" })}
 						</time>
 					)
 				)}
