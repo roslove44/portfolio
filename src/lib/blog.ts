@@ -27,6 +27,8 @@ export function getBlogPosts(locale: string): BlogPost[] {
 			date: data.date ?? "",
 			updatedAt: data.updatedAt,
 			description: data.description ?? "",
+			seoTitle: data.seoTitle,
+			seoDescription: data.seoDescription,
 			tags: data.tags ?? [],
 			cover: data.cover,
 		});
@@ -50,6 +52,8 @@ export function getBlogPost(locale: string, slug: string): BlogPostWithContent |
 		date: data.date ?? "",
 		updatedAt: data.updatedAt,
 		description: data.description ?? "",
+		seoTitle: data.seoTitle,
+		seoDescription: data.seoDescription,
 		tags: data.tags ?? [],
 		cover: data.cover,
 		content,

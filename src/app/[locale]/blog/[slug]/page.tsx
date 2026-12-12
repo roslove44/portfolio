@@ -37,16 +37,19 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		alt: post.title,
 	}];
 
+	// Search results get the short versions when there are some; social cards keep the full title
+	const description = post.seoDescription ?? post.description;
+
 	return {
-		title: post.title,
-		description: post.description,
+		title: post.seoTitle ?? post.title,
+		description,
 		authors: [{ name: "Rostand MIGAN", url: SITE_URL }],
 		robots: { index: true, follow: true },
 		alternates: buildMetadataAlternates(locale, `/blog/${slug}`),
 		openGraph: {
 			type: "article",
 			title: post.title,
-			description: post.description,
+			description,
 			url,
 			siteName: "Rostand MIGAN",
 			publishedTime: post.date,
@@ -57,7 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		twitter: {
 			card: "summary_large_image",
 			title: post.title,
-			description: post.description,
+			description,
 			images,
 		},
 	};
