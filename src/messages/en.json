@@ -104,6 +104,7 @@
   "activity": {
     "title": "Activity",
     "total": "{count} contributions in the last year",
+    "bestDay": "Best day of the year",
     "less": "Less",
     "more": "More",
     "months": {

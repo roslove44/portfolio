@@ -1,6 +1,7 @@
 "use client";
 import { useState, useCallback } from "react";
 import { useTranslations, useLocale } from "next-intl";
+import { Flame } from "lucide-react";
 import type { ContributionDay, ContributionWeek } from "@/lib/github";
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] as const;
@@ -46,6 +47,7 @@ export default function ContributionGraph({ weeks, totalContributions }: Props) 
 	const [tooltip, setTooltip] = useState<{ x: number; y: number; date: string; count: number } | null>(null);
 
 	const thresholds = getThresholds(weeks);
+	const record = Math.max(0, ...weeks.flatMap((w) => w.contributionDays.map((d) => d.contributionCount)));
 
 	const handleMouseEnter = useCallback((e: React.MouseEvent, day: ContributionDay) => {
 		const rect = e.currentTarget.getBoundingClientRect();
@@ -129,6 +131,12 @@ export default function ContributionGraph({ weeks, totalContributions }: Props) 
 							{" — "}
 							{tooltip.count} {tooltip.count === 1 ? "contribution" : "contributions"}
 						</span>
+						{record > 0 && tooltip.count === record && (
+							<span className="mt-0.5 flex items-center gap-1 font-medium">
+								<Flame size={12} className="text-orange-500" aria-hidden="true" />
+								{t("bestDay")}
+							</span>
+						)}
 					</div>
 				</div>
 			)}
