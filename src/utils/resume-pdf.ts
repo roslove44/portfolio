@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { readFile } from "fs/promises";
 import { join } from "path";
+import { RESUMES } from "@/data/constants";
+import { resumeLinkHeader } from "@/utils/resume-links";
 
 const NOT_FOUND_ASCII = `
     ┌──────────────────────────────────────────────┐
@@ -22,7 +24,8 @@ const NOT_FOUND_ASCII = `
 `;
 
 // Serves a CV PDF from public/ inline, or a plain-text 404 when the file is missing
-export async function resumePdfResponse(fileName: string, downloadName: string): Promise<NextResponse> {
+export async function resumePdfResponse(locale: keyof typeof RESUMES): Promise<NextResponse> {
+	const { file: fileName, downloadName } = RESUMES[locale];
 	const filePath = join(process.cwd(), "public", fileName);
 
 	try {
@@ -31,6 +34,7 @@ export async function resumePdfResponse(fileName: string, downloadName: string):
 			headers: {
 				"Content-Type": "application/pdf",
 				"Content-Disposition": `inline; filename="${downloadName}"`,
+				Link: resumeLinkHeader(locale),
 			},
 		});
 	} catch {
