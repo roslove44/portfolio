@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/image-sizes.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "images:sizes": "node scripts/image-sizes.mjs"
   },
   "dependencies": {
     "@calcom/embed-react": "^1.5.3",

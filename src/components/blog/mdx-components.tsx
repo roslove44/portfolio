@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import type { MDXComponents } from "mdx/types";
 import CodeBlock from "./code-block";
 import BlogImage from "./blog-image";
@@ -7,6 +8,12 @@ import PromptBlock from "./prompt-block";
 import Lead from "./lead";
 import Warning from "./warning";
 import { outboundLink } from "@/utils/outbound-link";
+import { getImageRatio } from "@/lib/image-sizes";
+
+// Passes each image's real proportions, so the text below does not jump when the image loads
+function SizedBlogImage(props: ComponentProps<typeof BlogImage>) {
+	return <BlogImage {...props} ratio={props.ratio ?? getImageRatio(props.src)} />;
+}
 
 export const mdxComponents: MDXComponents = {
 	pre: (props) => <CodeBlock {...props} />,
@@ -43,8 +50,8 @@ export const mdxComponents: MDXComponents = {
 		if (!href || !isExternal) return <a href={href} {...props} />;
 		return <a {...outboundLink(href, "blog")} target="_blank" {...props} />;
 	},
-	img: (props) => <BlogImage src={props.src ?? ""} alt={props.alt ?? ""} />,
-	BlogImage,
+	img: (props) => <SizedBlogImage src={props.src ?? ""} alt={props.alt ?? ""} />,
+	BlogImage: SizedBlogImage,
 	BlogVideo,
 	BlogGallery,
 	PromptBlock,

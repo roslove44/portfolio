@@ -7,9 +7,13 @@ interface Props {
 	src: string;
 	alt?: string;
 	caption?: string;
+	/** Width divided by height, so the space kept before the image loads has the right height */
+	ratio?: number;
 }
 
-export default function BlogImage({ src, alt = "", caption }: Props) {
+const WIDTH = 768;
+
+export default function BlogImage({ src, alt = "", caption, ratio }: Props) {
 	const [open, setOpen] = useState(false);
 	const slides = [{ type: "image" as const, src, alt }];
 
@@ -25,8 +29,10 @@ export default function BlogImage({ src, alt = "", caption }: Props) {
 					<Image
 						src={src}
 						alt={alt}
-						width={768}
-						height={432}
+						width={WIDTH}
+						height={Math.round(WIDTH / (ratio ?? 16 / 9))}
+						// Only for measured images: forcing 16:9 on the others would crop them
+						style={ratio ? { aspectRatio: ratio } : undefined}
 						className="w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
 					/>
 				</button>
