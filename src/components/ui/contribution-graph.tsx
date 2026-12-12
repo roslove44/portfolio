@@ -7,19 +7,23 @@ const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "
 
 const LEVEL_CLASSES = [
 	"bg-border/50 dark:bg-surface",
-	"bg-accent/20",
-	"bg-accent/40",
-	"bg-accent/60",
+	"bg-accent/30",
+	"bg-accent/50",
+	"bg-accent/75",
 	"bg-accent",
 ] as const;
 
-function getLevel(count: number, max: number): number {
-	if (count === 0 || max === 0) return 0;
-	const ratio = count / max;
-	if (ratio <= 0.25) return 1;
-	if (ratio <= 0.5) return 2;
-	if (ratio <= 0.75) return 3;
-	return 4;
+// Quartiles of the active days, as on GitHub: each level holds about a quarter of them
+function getThresholds(weeks: ContributionWeek[]): number[] {
+	const active = weeks.flatMap((w) => w.contributionDays.map((d) => d.contributionCount)).filter((c) => c > 0).sort((a, b) => a - b);
+	if (!active.length) return [0, 0, 0];
+	return [0.25, 0.5, 0.75].map((p) => active[Math.min(active.length - 1, Math.floor(p * active.length))]);
+}
+
+function getLevel(count: number, thresholds: number[]): number {
+	if (count === 0) return 0;
+	const level = thresholds.findIndex((threshold) => count <= threshold);
+	return level === -1 ? 4 : level + 1;
 }
 
 function getMonthLabel(week: ContributionWeek, prevWeek: ContributionWeek | undefined, t: (key: string) => string): string {
@@ -41,7 +45,7 @@ export default function ContributionGraph({ weeks, totalContributions }: Props) 
 	const locale = useLocale();
 	const [tooltip, setTooltip] = useState<{ x: number; y: number; date: string; count: number } | null>(null);
 
-	const maxCount = Math.max(...weeks.flatMap(w => w.contributionDays.map(d => d.contributionCount)), 1);
+	const thresholds = getThresholds(weeks);
 
 	const handleMouseEnter = useCallback((e: React.MouseEvent, day: ContributionDay) => {
 		const rect = e.currentTarget.getBoundingClientRect();
@@ -88,7 +92,7 @@ export default function ContributionGraph({ weeks, totalContributions }: Props) 
 							{week.contributionDays.map((day, di) => (
 								<div
 									key={di}
-									className={`h-2.5 w-2.5 rounded-xs ${LEVEL_CLASSES[getLevel(day.contributionCount, maxCount)]}`}
+									className={`h-2.5 w-2.5 rounded-xs ${LEVEL_CLASSES[getLevel(day.contributionCount, thresholds)]}`}
 									onMouseEnter={(e) => handleMouseEnter(e, day)}
 									onMouseLeave={handleMouseLeave}
 								/>
