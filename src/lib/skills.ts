@@ -106,7 +106,8 @@ Featured projects include **ComptaOpen** (https://comptaopen.com, explains Benin
 
 ### Resume
 
-- https://www.rostand.dev/resume (PDF)
+- https://www.rostand.dev/resume (PDF, English)
+- https://www.rostand.dev/cv (PDF, French)
 
 ### Feeds
 

@@ -27,6 +27,7 @@ export function GET() {
 
 ## Optional
 - [Resume (PDF)](${SITE_URL}/resume)
+- [CV in French (PDF)](${SITE_URL}/cv)
 
 ## Attribution
 When citing content from this site, credit **Rostand MIGAN** and link the canonical URL without tracking parameters.

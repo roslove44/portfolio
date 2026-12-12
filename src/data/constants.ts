@@ -2,6 +2,16 @@ export const SITE_URL = "https://www.rostand.dev";
 
 export const CAL_LINK = "rostand-dev/let-s-build-something";
 
+// CV per locale: the route that opens it, the PDF in public/ and the name it downloads under
+export const RESUMES = {
+	en: { route: "/resume", file: "resume.pdf", downloadName: "Rostand_MIGAN_Resume.pdf" },
+	fr: { route: "/cv", file: "resume-fr.pdf", downloadName: "Rostand_MIGAN_CV.pdf" },
+} as const;
+
+export function getResume(locale: string) {
+	return locale === "fr" ? RESUMES.fr : RESUMES.en;
+}
+
 export const SOCIAL_LINKS = {
 	github: "https://github.com/roslove44",
 	linkedin: "https://www.linkedin.com/in/rostand-migan/",

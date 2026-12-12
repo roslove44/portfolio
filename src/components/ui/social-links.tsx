@@ -1,16 +1,21 @@
+import { useLocale } from "next-intl";
 import { FileTextIcon, MailIcon } from "lucide-react";
 import { GitHubIcon, LinkedInIcon, XIcon } from "@/components/ui/icons";
-import { SOCIAL_LINKS } from "@/data/constants";
+import { SOCIAL_LINKS, getResume } from "@/data/constants";
 
-const links = [
+type SocialLink = { href: string; icon: React.ComponentType<{ className?: string }>; label: string; internal?: boolean };
+
+const socialLinks: SocialLink[] = [
 	{ href: SOCIAL_LINKS.github, icon: GitHubIcon, label: "GitHub" },
 	{ href: SOCIAL_LINKS.linkedin, icon: LinkedInIcon, label: "LinkedIn" },
 	{ href: SOCIAL_LINKS.x, icon: XIcon, label: "X" },
 	{ href: `mailto:${SOCIAL_LINKS.email}`, icon: MailIcon, label: "Email" },
-	{ href: "/resume", icon: FileTextIcon, label: "Resume", internal: true },
 ];
 
 export default function SocialLinks() {
+	const locale = useLocale();
+	const links: SocialLink[] = [...socialLinks, { href: getResume(locale).route, icon: FileTextIcon, label: locale === "fr" ? "CV" : "Resume", internal: true }];
+
 	return (
 		<div className="flex items-center gap-3">
 			{links.map(({ href, icon: Icon, label, internal }, i) => (

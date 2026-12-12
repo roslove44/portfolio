@@ -28,5 +28,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-	matcher: ["/((?!api|_next|_vercel|resume|[a-z]{2}/(?:opengraph-image|twitter-image|apple-icon|icon)|.*\\..*).*)"],
+	matcher: ["/((?!api|_next|_vercel|resume|cv|[a-z]{2}/(?:opengraph-image|twitter-image|apple-icon|icon)|.*\\..*).*)"],
 };

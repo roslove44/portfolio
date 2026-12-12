@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { PROJECTS, HIGHLIGHTED_PROJECTS } from "@/data/projects";
-import { SITE_URL, SOCIAL_LINKS, STACK_CATEGORIES } from "@/data/constants";
+import { SITE_URL, SOCIAL_LINKS, STACK_CATEGORIES, getResume } from "@/data/constants";
 import { getBlogPost, getBlogPosts } from "@/lib/blog";
 import { getReadingTime } from "@/utils/reading-time";
 import { localeUrl } from "@/lib/metadata";
@@ -156,7 +156,7 @@ export async function buildHomeMarkdown(locale: string): Promise<string> {
 
 	lines.push(`## ${t("resume.title")}`);
 	lines.push("");
-	lines.push(`Download: ${SITE_URL}/resume`);
+	lines.push(`Download: ${SITE_URL}${getResume(locale).route}`);
 	lines.push("");
 
 	return lines.join("\n");
