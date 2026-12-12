@@ -18,7 +18,7 @@
     "bullet1": "I'm a full stack developer, I build things that work: business apps, SaaS, and ideas that refuse to stay in my head.",
     "bullet2_prefix": "I work with ",
     "and": "and",
-    "bullet2_suffix": " ; whatever solves the problem best",
+    "bullet2_suffix": ": whatever solves the problem best",
     "bullet3_prefix": "I built ",
     "bullet3_suffix": ", an independent platform for accounting, tax and legal resources across the WAEMU region, with a focus on Benin. Live since December 2026, details below.",
     "availability": "Available for freelance work, starting now",
@@ -42,9 +42,9 @@
   "about": {
     "title": "About me",
     "hook": "Finance taught me how to read systems. Code taught me how to build them.",
-    "p1": "At some point, analyzing wasn't enough ; I wanted to create. What pushed me over the edge? Open-source. In finance and business management, almost everything is closed, proprietary, static. Rigid software for industries that keep evolving. That convinced me something better was possible.",
+    "p1": "At some point, analyzing wasn't enough; I wanted to create. What pushed me over the edge? Open-source. In finance and business management, almost everything is closed, proprietary, static. Rigid software for industries that keep evolving. That convinced me something better was possible.",
     "p2": "In 2022, I taught myself to code. No bootcamp, no structured curriculum. Just curiosity, discipline, and a lot of broken projects before shipping real ones.",
-    "p3": "What drives me now is a simple observation: the African market is massive, underequipped, and poorly served by tools built for somewhere else. That frustrates me ; and that frustration goes somewhere.",
+    "p3": "What drives me now is a simple observation: the African market is massive, underequipped, and poorly served by tools built for somewhere else. That frustrates me. And that frustration goes somewhere.",
     "closing": "I build open software that solves real problems, for real contexts."
   },
   "stack": {
@@ -256,7 +256,7 @@
       ]
     },
     "others": {
-      "summary": "I've also shipped several websites with Symfony and WordPress ; less flashy, but they're live and they work.",
+      "summary": "I've also shipped several websites with Symfony and WordPress. Less flashy, but they're live and they work.",
       "cta": "View all projects"
     }
   },
