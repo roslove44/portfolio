@@ -154,7 +154,7 @@
       "completed": "Terminé"
     },
     "labels": {
-      "role": "Rôle",
+      "role": "Mon rôle",
       "type": "Type",
       "owner": "Propriétaire",
       "video": "Présentation",
@@ -199,24 +199,23 @@
       "type": "Projet collaboratif",
       "summary": "SaaS de gestion locative pensé pour les propriétaires et agences, tout au même endroit.",
       "desc": [
-        "Système d'auth complet : inscription, confirmation, récupération de mot de passe et gestion de profil",
-        "Gestion multi-devises des propriétés et locataires avec règles métier strictes",
-        "Cycle de vie complet des baux : création, modification, statuts et visualisation détaillée",
-        "Éditeur de contrats riche intégré directement dans la plateforme",
-        "Panel admin construit de A à Z : tableau de bord, utilisateurs et gestion des abonnements"
+        "Contrôle d'accès par rôle branché sur la session : navigation, tableau de bord et actions s'adaptent à qui est connecté.",
+        "Back-office construit de A à Z : comptes (invitation, activation, suppression) et offres d'abonnement (plans, prix, fonctionnalités) se gèrent sans toucher au code.",
+        "Éditeur de contrats construit sur Tiptap, et coordonnées légales avec signature manuscrite enregistrée dans le profil.",
+        "Onglet Sécurité : méthodes de connexion dissociables en mise à jour optimiste et liste des appareils connectés.",
+        "Composants partagés (statistiques, bascule liste et grille, champ mot de passe) déployés sur tout le dashboard, et correctifs sur le calcul des échéances de loyer et l'export PDF des contrats."
       ]
     },
     "gmaps-scraper": {
       "name": "GoogleMapsScrape",
+      "role": "Créateur & Mainteneur",
       "type": "Outil open source",
       "summary": "Extraire des milliers de prospects depuis Google Maps en quelques clics.",
       "desc": [
-        "CLI interactif bilingue (FR/EN) avec 3 modes : recherche ciblée, scraping en masse et fusion de données",
-        "Extraction complète des fiches : nom, note, avis, téléphone, site web, adresse...",
-        "Couverture géographique étendue : 36 000+ villes françaises et pays préconfigurés (Bénin, Côte d'Ivoire)",
-        "Bibliothèque de 370+ types d'activités pour cibler précisément chaque secteur métier",
-        "Export CSV structuré avec score de notoriété calculé automatiquement (note x nombre d'avis)",
-        "Mets une étoile, forke-le, utilise-le."
+        "Selenium pilote un vrai Chrome sur la liste à défilement infini de Google Maps, BeautifulSoup en extrait chaque fiche : nom, note, avis, téléphone, site et adresse.",
+        "Google Maps plafonne à environ 120 résultats par recherche : l'outil découpe la zone commune par commune, sur plus de 36 000 villes françaises, et remonte les fiches qu'une recherche globale n'atteint jamais.",
+        "Il gère seul les cas qui cassent un scraper naïf : fiche unique au lieu d'une liste, région géographique, redirection vers un autre pays.",
+        "Chaque fiche reçoit un score sur quatre signaux (présence web, secteur, type de téléphone, volume d'avis), et les doublons entre requêtes sont fusionnés sur le numéro normalisé."
       ]
     },
     "lemarchedelacom": {
@@ -225,9 +224,9 @@
       "type": "Site vitrine",
       "summary": "Site vitrine pour une agence de communication digitale spécialisée en événementiel à Gisors, France.",
       "desc": [
-        "Présentation des services : stratégie digitale, création de sites, publicité et événementiel",
-        "Intégration WordPress complète avec gestion autonome par la cliente",
-        "Collaboration freelance de longue durée : développeur attitré sur tous les projets web clients de l'agence jusqu'en août 2025"
+        "Développeur attitré de l'agence jusqu'en août 2025 : tous les projets web de ses clients passaient par moi.",
+        "WordPress par défaut, Symfony pour les clients qui le demandaient.",
+        "Le site de l'agence tourne sous WordPress, et elle le met à jour seule."
       ]
     },
     "fmcbenin": {
@@ -236,9 +235,9 @@
       "type": "Site vitrine",
       "summary": "Site vitrine performant pour un fournisseur d'équipements de protection et de matériaux de construction à Cotonou.",
       "desc": [
-        "Présentation des 3 gammes de produits : équipements industriels, protection et fournitures",
-        "Pages produits, à propos et contact avec formulaire de demande de devis",
-        "Performance maximisée : site statique-like, léger et rapide"
+        "Symfony 7 sans base de données : chaque page est un template Twig servi tel quel, aussi rapide qu'un site statique.",
+        "Assets servis par AssetMapper, sans bundler ni étape de build Node.",
+        "Demande de devis avec pièce jointe, protégée par reCAPTCHA v3 et envoyée par e-mail au format HTML."
       ]
     },
     "csplus": {
@@ -247,9 +246,10 @@
       "type": "Site vitrine + catalogue",
       "summary": "Site corporate avec système d'administration de catalogue complet pour un fournisseur d'équipements de protection au Bénin.",
       "desc": [
-        "Site vitrine présentant les 3 pôles d'activité : EPI, BTP et services de drone",
-        "Back-office complet : gestion du catalogue produits, catégories, filtres et liste de souhaits",
-        "Interface d'administration pensée pour une gestion autonome par le client",
+        "Catalogue modélisé avec Doctrine sur Symfony 7 : produits, marques, catégories, statuts et prix, paginés et filtrables.",
+        "Back-office sécurisé par rôles, avec éditeur riche et gestion des fichiers produits : le client publie seul, sans repasser par moi.",
+        "Front sans bundler : AssetMapper, Turbo et Stimulus donnent une navigation fluide sans étape de build Node.",
+        "Comptes clients avec inscription et mot de passe oublié, formulaires protégés par reCAPTCHA v3.",
         "Fun fact : le moteur de catalogue sous le capot peut gérer des milliers de produits — ils n'en ont pas encore ajouté un seul"
       ]
     },

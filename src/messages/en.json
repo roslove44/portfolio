@@ -154,7 +154,7 @@
       "completed": "Completed"
     },
     "labels": {
-      "role": "Role",
+      "role": "My role",
       "type": "Type",
       "owner": "Owner",
       "video": "Overview",
@@ -174,7 +174,7 @@
       "name": "BrandArtisan",
       "role": "Creator & Maintainer",
       "type": "Open source package",
-      "summary": "One .tsx file, one image : Open Graph, social posts, banners. Your visuals become code, no Figma, no browser.",
+      "summary": "One .tsx file, one image: Open Graph, social posts, banners. Your visuals become code, no Figma, no browser.",
       "desc": [
         "You write a React component, you get an image. No more opening Figma for your og:images, LinkedIn posts, or banners.",
         "Your brand guidelines (colors, logo, type) are written once. Every visual sticks to them, no freestyling.",
@@ -197,26 +197,25 @@
       "name": "Bailto",
       "role": "Full Stack Developer",
       "type": "Collaborative project",
-      "summary": "Property management SaaS built for landlords and agencies ; everything in one place.",
+      "summary": "Property management SaaS built for landlords and agencies, everything in one place.",
       "desc": [
-        "Complete auth system : registration, email confirmation, password recovery and profile management",
-        "Multi-currency property and tenant management with strict business rules",
-        "Full lease lifecycle : creation, editing, status tracking and detailed visualization",
-        "Rich contract editor integrated directly into the platform",
-        "Admin panel built from scratch : dashboard, user management and full subscription handling"
+        "Role-based access control wired to the session: navigation, dashboard and actions adapt to whoever is signed in.",
+        "Back-office built from scratch: accounts (invite, activate, delete) and subscription offers (plans, prices, features) are managed without touching the code.",
+        "Contract editor built on Tiptap, and legal details with a handwritten signature saved to the profile.",
+        "Security tab: sign-in methods unlinked with optimistic updates, and a list of connected devices.",
+        "Shared components (stats, list and grid toggle, password field) rolled out across the dashboard, and fixes to rent due-date calculation and contract PDF export."
       ]
     },
     "gmaps-scraper": {
       "name": "GoogleMapsScrape",
+      "role": "Creator & Maintainer",
       "type": "Open source tool",
       "summary": "Extract thousands of prospects from Google Maps in just a few clicks.",
       "desc": [
-        "Bilingual interactive CLI (FR/EN) with 3 modes : targeted search, bulk scraping and data merging",
-        "Full listing extraction : name, rating, reviews, phone, website, address and more",
-        "Extended geographic coverage : 36,000+ French cities and preconfigured countries (Benin, Ivory Coast)",
-        "Library of 370+ business activity types to precisely target any industry",
-        "Structured CSV export with auto-calculated popularity score (rating x review count)",
-        "Star it, fork it, use it."
+        "Selenium drives a real Chrome through the infinite-scroll list of Google Maps, and BeautifulSoup extracts each listing: name, rating, reviews, phone, website and address.",
+        "Google Maps caps a search at about 120 results: the tool splits the area town by town, across 36,000+ French cities, and reaches listings a single search never gets to.",
+        "It handles on its own the cases that break a naive scraper: a single listing instead of a list, a geographic region, a redirect to another country.",
+        "Each listing gets a score from four signals (web presence, industry, phone type, review volume), and duplicates across searches are merged on the normalized phone number."
       ]
     },
     "lemarchedelacom": {
@@ -225,9 +224,9 @@
       "type": "Corporate website",
       "summary": "Corporate website for a digital communication agency specializing in events, based in Gisors, France.",
       "desc": [
-        "Showcase of services : digital strategy, website creation, advertising and events",
-        "Full WordPress integration with autonomous management by the client",
-        "Long-term freelance partnership : lead developer on all the agency's client web projects until August 2025"
+        "The agency's go-to developer until August 2025: every web project for its clients went through me.",
+        "WordPress by default, Symfony for the clients who asked for it.",
+        "The agency's own site runs on WordPress, and the agency updates it on its own."
       ]
     },
     "fmcbenin": {
@@ -236,9 +235,9 @@
       "type": "Corporate website",
       "summary": "High-performance corporate website for a protective equipment and construction materials supplier in Cotonou.",
       "desc": [
-        "Showcase of 3 product lines : industrial equipment, protection and supplies",
-        "Product pages, about and contact with quote request form",
-        "Performance maximized : static-like, lightweight and fast"
+        "Symfony 7 with no database: every page is a Twig template served as is, as fast as a static site.",
+        "Assets served by AssetMapper, with no bundler and no Node build step.",
+        "Quote requests with file attachments, protected by reCAPTCHA v3 and sent as HTML emails."
       ]
     },
     "csplus": {
@@ -247,10 +246,11 @@
       "type": "Corporate website + catalogue",
       "summary": "Corporate website with a full catalogue administration system for a protective equipment supplier in Benin.",
       "desc": [
-        "Corporate site showcasing 3 business lines : PPE, construction and drone services",
-        "Full back-office : product catalogue management, categories, filters and wishlist",
-        "Admin interface designed for autonomous client management",
-        "Fun fact : the catalogue engine under the hood can handle thousands of products — they haven't added a single one yet"
+        "Catalogue modeled with Doctrine on Symfony 7: products, brands, categories, statuses and prices, paginated and filterable.",
+        "Role-based back-office with a rich text editor and product file management: the client publishes on their own, without going through me.",
+        "No bundler on the front end: AssetMapper, Turbo and Stimulus give smooth navigation without a Node build step.",
+        "Customer accounts with sign-up and password reset, and forms protected by reCAPTCHA v3.",
+        "Fun fact: the catalogue engine under the hood can handle thousands of products — they haven't added a single one yet"
       ]
     },
     "others": {
