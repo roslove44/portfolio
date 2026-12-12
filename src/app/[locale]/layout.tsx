@@ -125,7 +125,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
 									},
 									description: "Full stack developer building web applications, SaaS platforms and developer tools. Comfortable across the entire stack, from React and Next.js to Symfony, Node.js and Go.",
 									knowsAbout: [
-										"Full-Stack Development", "Fintech", "SaaS", "Open Source",
+										"Full-Stack Development", "Business Applications", "SaaS", "Open Source",
 										"REST API", "GraphQL", "Web Performance", "SEO", "Accessibility",
 										...Object.values(STACK_CATEGORIES).flat().map((t) => t.name),
 									],

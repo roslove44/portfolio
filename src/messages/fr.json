@@ -1,9 +1,9 @@
 {
   "metadata": {
     "title": "Rostand MIGAN | Développeur Full Stack & Builder",
-    "description": "Développeur full stack spécialisé en fintech et applications web. Je construis des logiciels propres, pensés pour les utilisateurs et adaptés aux réalités du terrain.",
-    "blogDescription": "Réflexions sur le développement full stack, le building en public et la fintech.",
-    "projectsDescription": "Projets full stack de Rostand MIGAN ; SaaS, outils fintech, applications web et contributions open source."
+    "description": "Développeur full stack : je conçois et livre des applications métier et des SaaS de bout en bout, de l'architecture à la mise en production.",
+    "blogDescription": "Notes de terrain d'un développeur full stack : architecture, outillage, performance et retours de production, avec du code et des chiffres.",
+    "projectsDescription": "Les projets de Rostand MIGAN : ComptaOpen, conçu et livré seul, des SaaS, des outils open source et des sites clients en production."
   },
   "header": {
     "projects": "Projets",
@@ -15,7 +15,7 @@
   },
   "hero": {
     "greeting": "Rostand MIGAN",
-    "bullet1": "Développeur full stack, je construis des choses qui fonctionnent : apps web, outils fintech, et idées qui refusent de rester dans ma tête.",
+    "bullet1": "Développeur full stack, je construis des choses qui fonctionnent : applications métier, SaaS, et idées qui refusent de rester dans ma tête.",
     "bullet2_prefix": "Je travaille avec ",
     "and": "et",
     "bullet2_suffix": " ; ce qui résout le problème, c'est ce que j'utilise",

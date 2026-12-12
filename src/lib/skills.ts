@@ -69,7 +69,7 @@ Complete map of content published on https://www.rostand.dev. Use this skill to 
 
 ## Author
 
-**Rostand MIGAN** — Full Stack Developer based in Cotonou, Benin. Builds web apps, fintech tools, and open-source software. Comfortable across React/Next.js, Symfony, Node.js, and Go.
+**Rostand MIGAN** — Full Stack Developer based in Cotonou, Benin. Builds business applications, SaaS and open-source software. Comfortable across React/Next.js, Symfony, Node.js, and Go.
 
 - Website: https://www.rostand.dev
 - GitHub: https://github.com/roslove44
