@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // BMAD tooling, gitignored and not part of the site
+    "_bmad/**",
+    "_bmad-output/**",
   ]),
 ]);
 
