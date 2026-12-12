@@ -30,10 +30,20 @@ export function buildLanguageAlternates(path = ""): Record<string, string> {
 	return languages;
 }
 
+// RSS feeds live here rather than in the layout: Next merges metadata shallowly,
+// so a page that sets `alternates` would otherwise drop the layout's feed links
+const FEED_ALTERNATES = {
+	"application/rss+xml": [
+		{ url: "/feed.xml", title: "Blog | Rostand MIGAN (EN)" },
+		{ url: "/feed-fr.xml", title: "Blog | Rostand MIGAN (FR)" },
+	],
+};
+
 export function buildMetadataAlternates(locale: string, path = "") {
 	return {
 		canonical: localeUrl(locale, path),
 		languages: buildLanguageAlternates(path),
+		types: FEED_ALTERNATES,
 	};
 }
 

@@ -68,15 +68,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 			apple: [{ url: "/apple-icon.png", type: "image/png" }],
 		},
 		appleWebApp: { title: "Portfolio - Rostand MIGAN" },
-		alternates: {
-			...buildMetadataAlternates(locale),
-			types: {
-				"application/rss+xml": [
-					{ url: "/feed.xml", title: "Blog | Rostand MIGAN (EN)" },
-					{ url: "/feed-fr.xml", title: "Blog | Rostand MIGAN (FR)" },
-				],
-			},
-		},
+		alternates: buildMetadataAlternates(locale),
 	};
 }
 
