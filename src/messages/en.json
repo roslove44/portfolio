@@ -119,6 +119,10 @@
     "empty": "No projects match this filter.",
     "websiteDisclaimer": "Not an exhaustive list, I've also shipped other client websites through freelance collaborations.",
     "list": "All projects",
+    "rail": {
+      "prev": "Previous project",
+      "next": "Next project"
+    },
     "tabs": {
       "featured": "Featured",
       "latest": "Latest"

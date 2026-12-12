@@ -119,6 +119,10 @@
     "backHome": "Accueil",
     "empty": "Aucun projet ne correspond à ce filtre.",
     "websiteDisclaimer": "Liste non exhaustive, j'ai également livré d'autres sites web pour des clients via des collaborations freelance.",
+    "rail": {
+      "prev": "Projet précédent",
+      "next": "Projet suivant"
+    },
     "tabs": {
       "featured": "En vedette",
       "latest": "Récents"

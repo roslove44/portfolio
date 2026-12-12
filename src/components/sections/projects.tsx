@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import { HIGHLIGHTED_PROJECTS, type Project } from "@/data/projects";
-import ProjectCard from "@/components/projects/project-card";
+import ProjectRail from "@/components/projects/project-rail";
 import ProjectModal, { type CardRect } from "@/components/projects/project-modal";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
@@ -59,21 +59,9 @@ export default function Projects() {
 				</div>
 			</div>
 
-			<div className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
-				{projects.map((project) => (
-					<ProjectCard
-						key={project.key}
-						project={project}
-						t={t}
-						onClick={(e) => {
-							const r = e.currentTarget.getBoundingClientRect();
-							setSelected({ project, rect: { top: r.top, left: r.left, width: r.width, height: r.height } });
-						}}
-					/>
-				))}
-			</div>
+			<ProjectRail key={tab} projects={projects} t={t} onSelect={(project, rect) => setSelected({ project, rect })} />
 
-			<div className="mt-2 flex items-center gap-2 justify-end text-[13px]">
+			<div className="mt-3 flex items-center gap-2 justify-end text-[13px]">
 				<Link
 					href="/projects"
 					className="font-medium text-secondary underline decoration-text-secondary/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"

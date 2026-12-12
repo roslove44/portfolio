@@ -162,7 +162,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
 				<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
 					<ThemeCookieSync />
 					<NextIntlClientProvider>
-						<div className="min-h-screen bg-background text-text-primary">
+						<div className="min-h-screen overflow-x-clip bg-background text-text-primary">
 							<div className="mx-auto max-w-3xl px-3 sm:px-6">
 								<Header />
 								<main id="main-content">
